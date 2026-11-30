@@ -1,5 +1,5 @@
 import { ScrollTrigger } from '../lib/motion';
-import { applyPrefs, readPrefs, savePrefs, systemReduced, TEXT_STEPS, type Prefs } from '../lib/prefs';
+import { applyPrefs, DEFAULTS, readPrefs, savePrefs, systemReduced, TEXT_STEPS, type Prefs } from '../lib/prefs';
 
 /*
  * Header: alternância de tema (sol/lua) e painel de acessibilidade.
@@ -110,9 +110,10 @@ export function initA11y() {
     panel.querySelectorAll<HTMLButtonElement>('[data-pref]').forEach((b) => b.setAttribute('aria-pressed', String(prefs[b.dataset.pref as keyof Prefs] === true)));
     panel.querySelectorAll<HTMLButtonElement>('[data-theme-set]').forEach((b) => b.setAttribute('aria-checked', String(b.dataset.themeSet === prefs.theme)));
     panel.querySelectorAll<HTMLButtonElement>('[data-motion-set]').forEach((b) => b.setAttribute('aria-checked', String(b.dataset.motionSet === prefs.motion)));
-    panel.querySelector('[data-motion-note]')!.textContent = prefs.motion === 'auto'
-      ? `Segue a configuração do seu sistema (${systemReduced() ? 'movimento reduzido' : 'animações ativas'}). Ao mudar, a página recarrega no mesmo ponto.`
-      : 'Ao mudar, a página recarrega no mesmo ponto.';
+    const motionNote = prefs.motion === 'auto'
+      ? `Segue a configuração do seu sistema (${systemReduced() ? 'movimento reduzido' : 'animações ativas'}). `
+      : prefs.motion === 'on' && systemReduced() ? 'Seu sistema pede movimento reduzido: para parar as animações, escolha Desativadas. ' : '';
+    panel.querySelector('[data-motion-note]')!.textContent = `${motionNote}Ao mudar, a página recarrega no mesmo ponto.`;
   };
 
   const commit = (next: Prefs, msg: string, layout = false) => {
@@ -184,9 +185,9 @@ export function initA11y() {
     const mo = t.closest<HTMLButtonElement>('[data-motion-set]');
     if (mo) return setMotion(mo.dataset.motionSet as Prefs['motion']);
     if (t.closest('[data-a11y-restore]')) {
-      const motionChanged = prefs.motion !== 'auto';
+      const motionChanged = prefs.motion !== DEFAULTS.motion;
       commit({ theme: prefs.theme, text: 1, font: false, spacing: false, contrast: false, links: false, cursor: false, motion: prefs.motion }, 'Preferências restauradas', true);
-      if (motionChanged) setMotion('auto');
+      if (motionChanged) setMotion(DEFAULTS.motion);
     }
   });
   // radiogroups: setas do teclado

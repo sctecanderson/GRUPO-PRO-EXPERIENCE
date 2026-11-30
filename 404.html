@@ -7,13 +7,13 @@
   <meta name="robots" content="noindex">
   <meta name="theme-color" content="#0B0E0D">
   <!-- preferências de tema/acessibilidade antes da primeira pintura (mesma lógica de src/lib/prefs.ts) -->
-  <script>(function(){var d={theme:'dark',text:1,font:0,spacing:0,contrast:0,links:0,cursor:0,motion:'auto'},p=d;try{p=Object.assign({},d,JSON.parse(localStorage.getItem('gp-prefs')||'{}'))}catch(e){}var h=document.documentElement,s=[0.9,1,1.15,1.3];h.setAttribute('data-theme',p.theme==='light'?'light':'dark');h.style.fontSize=(s[p.text]||1)*100+'%';['font','spacing','contrast','links','cursor'].forEach(function(k){if(p[k])h.classList.add('a11y-'+k)});if(p.motion==='off'||(p.motion!=='on'&&matchMedia('(prefers-reduced-motion: reduce)').matches))h.classList.add('rm');if(p.theme==='light'){var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute('content','#F0F2F0')}})();</script>
+  <script>(function(){var d={theme:'dark',text:1,font:0,spacing:0,contrast:0,links:0,cursor:0,motion:'on'},p=d;try{p=Object.assign({},d,JSON.parse(localStorage.getItem('gp-prefs')||'{}'))}catch(e){}var h=document.documentElement,s=[0.9,1,1.15,1.3];h.setAttribute('data-theme',p.theme==='light'?'light':'dark');h.style.fontSize=(s[p.text]||1)*100+'%';['font','spacing','contrast','links','cursor'].forEach(function(k){if(p[k])h.classList.add('a11y-'+k)});if(p.motion==='off'||(p.motion!=='on'&&matchMedia('(prefers-reduced-motion: reduce)').matches))h.classList.add('rm');if(p.theme==='light'){var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute('content','#F0F2F0')}})();</script>
   <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png?v=2">
 </head>
 <body>
   <main class="nf">
     <header class="nf__top">
-      <a href="/" aria-label="Grupo PRO, página inicial"><img src="/img/logo-grupopro-525.webp" alt="Grupo PRO Comunicação" width="525" height="141"></a>
+      <a href="/" aria-label="Grupo PRO, página inicial"><img class="logo logo--verde" src="/img/logo-grupopro-525.webp" alt="Grupo PRO Comunicação" width="525" height="141"><img class="logo logo--preta" src="/img/logo-grupopro-preta-525.webp" alt="Grupo PRO Comunicação" width="525" height="141" loading="lazy"><img class="logo logo--branca" src="/img/logo-grupopro-branca-525.webp" alt="Grupo PRO Comunicação" width="525" height="141" loading="lazy"></a>
     </header>
 
     <section class="nf__copy" aria-labelledby="nf-title">

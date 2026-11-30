@@ -112,6 +112,15 @@ html[data-theme='light'] { scrollbar-color: #c3cac7 #f0f2f0; }
 [data-theme='light'] .nf__title span,
 [data-theme='light'] .nf__links a:hover { color: var(--c-accent-text); }
 
+/* logo conforme o tema ativo: verde (escuro), preta (claro, com ou sem alto contraste), branca (escuro com alto
+   contraste). Só CSS: vale desde a primeira pintura (data-theme e classes vêm do <head>) e troca sem recarregar.
+   A arte do Backdrop PRO (tecido em cena sempre escura) mantém a logo verde. */
+.logo--preta, .logo--branca,
+[data-theme='light'] .logo--verde,
+.a11y-contrast:not([data-theme='light']) .logo--verde { display: none; }
+[data-theme='light'] .logo--preta,
+.a11y-contrast:not([data-theme='light']) .logo--branca { display: block; }
+
 /* troca de tema suave (desligada com movimento reduzido: regra .rm de base.css) */
 .theme-anim, .theme-anim *, .theme-anim *::before {
   transition: background-color 360ms ease, color 360ms ease, border-color 360ms ease, box-shadow 360ms ease !important;

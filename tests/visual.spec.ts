@@ -115,6 +115,8 @@ test.describe('Entrega 1b: veículo, pista e rolo', () => {
   test('prefers-reduced-motion: conteúdo estático e visível', async ({ browser }, info) => {
     const ctx = await browser.newContext({ ...info.project.use, reducedMotion: 'reduce' });
     const page = await ctx.newPage();
+    // o padrão do site é "Ativadas": seguir o sistema é a escolha "Automático"
+    await page.addInitScript(() => localStorage.setItem('gp-prefs', JSON.stringify({ motion: 'auto' })));
     await page.goto('/');
     await page.waitForTimeout(800);
     await expect(page.locator('html')).toHaveClass(/rm/);

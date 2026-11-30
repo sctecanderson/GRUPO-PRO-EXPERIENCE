@@ -131,6 +131,45 @@ test.describe('Acessibilidade', () => {
     await ctx2.close();
   });
 
+  for (const reduced of ['reduce', 'no-preference'] as const) {
+    test(`animações: padrão "Ativadas" e escolha salva (sistema: ${reduced})`, async ({ browser }, info) => {
+      const ctx = await browser.newContext({ ...info.project.use, reducedMotion: reduced });
+      const page = await ctx.newPage();
+      const html = page.locator('html');
+      const rm = /\brm\b/;
+      const checked = (v: string) => expect(page.locator(`[data-motion-set="${v}"]`)).toHaveAttribute('aria-checked', 'true');
+      const open = () => page.locator('[data-a11y-toggle]').click();
+      const choose = async (v: string) => { await page.locator(`[data-motion-set="${v}"]`).click(); await page.waitForLoadState('load'); await expect(page.locator('#a11y-panel')).toBeVisible(); };
+      // primeiro acesso: animações ativas nas três páginas, mesmo com movimento reduzido no sistema
+      for (const path of ['/404.html', '/privacidade.html', '/']) {
+        await page.goto(path);
+        await expect(html, path).not.toHaveClass(rm);
+      }
+      await open();
+      await checked('on');
+      // Desativadas: salva e permanece após recarregar
+      await choose('off');
+      await expect(html).toHaveClass(rm);
+      await page.reload();
+      await expect(html).toHaveClass(rm);
+      await open();
+      await checked('off');
+      // Automático: segue o sistema e permanece
+      await choose('auto');
+      await page.reload();
+      if (reduced === 'reduce') await expect(html).toHaveClass(rm); else await expect(html).not.toHaveClass(rm);
+      await open();
+      await checked('auto');
+      // Restaurar padrões volta a "Ativadas"
+      await page.locator('[data-a11y-restore]').click();
+      await page.waitForLoadState('load');
+      await expect(page.locator('#a11y-panel')).toBeVisible();
+      await checked('on');
+      await expect(html).not.toHaveClass(rm);
+      await ctx.close();
+    });
+  }
+
   for (const theme of ['dark', 'light'] as const) {
     test(`contraste AA (${theme})`, async ({ page }, info) => {
       test.skip(info.project.name === 'laptop', 'mesmo CSS do desktop');

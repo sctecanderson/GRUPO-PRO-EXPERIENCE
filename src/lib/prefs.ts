@@ -3,8 +3,8 @@
  * O mesmo cálculo roda antes da primeira pintura num script inline no <head> de cada página
  * (index, 404, privacidade): nenhum flash de tema, tamanho de texto ou animação.
  *
- * Movimento: fonte única do site. `motion: 'auto'` segue prefers-reduced-motion; 'on'/'off' é a
- * escolha explícita do visitante. O resultado vira a classe `.rm` no <html>, que todas as cenas
+ * Movimento: fonte única do site. O padrão no primeiro acesso é 'on' (Ativadas); `motion: 'auto'` segue
+ * prefers-reduced-motion; 'off' desativa. A escolha salva pelo visitante sempre prevalece. O resultado vira a classe `.rm` no <html>, que todas as cenas
  * já respeitam (lib/motion.ts → reducedMotion()).
  */
 
@@ -21,7 +21,7 @@ export interface Prefs {
 
 export const KEY = 'gp-prefs';
 export const TEXT_STEPS = [0.9, 1, 1.15, 1.3];
-export const DEFAULTS: Prefs = { theme: 'dark', text: 1, font: false, spacing: false, contrast: false, links: false, cursor: false, motion: 'auto' };
+export const DEFAULTS: Prefs = { theme: 'dark', text: 1, font: false, spacing: false, contrast: false, links: false, cursor: false, motion: 'on' };
 
 export function readPrefs(): Prefs {
   try {
