@@ -1,5 +1,0 @@
-Extraia todo o ZIP. Abra index.html no Chrome ou Edge.
-CSS: css/styles.css
-JavaScript: js/main.js
-Imagens: assets/ e imagens originais incorporadas no HTML.
-Mantenha a estrutura de pastas.

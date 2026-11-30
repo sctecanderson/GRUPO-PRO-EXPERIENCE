@@ -1,21 +1,24 @@
-# dependências e saídas geradas
+# Dependencias e build
 node_modules/
-SITE-NOVO/dist/
-SITE-NOVO/test-results/
-SITE-NOVO/playwright-report/
-SITE-NOVO/tests/screens/
+dist/
 .vite/
-*.log
-npm-debug.log*
+.cache/
+*.tsbuildinfo
 
-# ambiente local e segredos (os .env.production/.env.development só têm o domínio público)
-.env
+# Resultados gerados
+tests/screens/
+test-results/
+playwright-report/
+*.log
+
+# Originais arquivados separadamente
+/assets/src/
+
+# Configuracoes locais
 .env.local
 .env.*.local
-
-# sistema / editores
+*.pem
+*.key
 .DS_Store
 Thumbs.db
 desktop.ini
-.vscode/
-.idea/

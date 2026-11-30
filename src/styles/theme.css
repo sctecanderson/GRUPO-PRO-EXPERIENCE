@@ -1,0 +1,118 @@
+/*
+ * Temas — escuro (padrão) e claro. Sem inversão de cores: o tema claro redefine os tokens de cor
+ * (--ink fundo, --white texto, --mute texto secundário, --line bordas…) apenas nas áreas que mudam de tema.
+ * Cenas cinematográficas (hero, veículo, pista, rolo/pista, Backdrop PRO) mantêm as cores originais.
+ * Store e tabela comercial já são claras nos dois temas; contato continua verde.
+ */
+
+/* aliases semânticos (usar em componentes novos) */
+:root {
+  --c-bg: var(--ink);
+  --c-surface: var(--ink-2);
+  --c-text: var(--white);
+  --c-text-2: var(--mute);
+  --c-border: var(--line);
+  --c-accent: var(--pro);
+  --c-accent-text: var(--pro); /* verde para TEXTO (no claro, versão escura com contraste ≥ 4,5:1) */
+  --hc-text: #ffffff; /* alto contraste: cor de texto do contexto */
+}
+
+/* ---------- Tema claro ---------- */
+[data-theme='light'] {
+  color-scheme: light;
+  --c-page: #f0f2f0;
+}
+[data-theme='light'],
+[data-theme='light'] body { background: #f0f2f0; }
+html[data-theme='light'] { scrollbar-color: #c3cac7 #f0f2f0; }
+[data-theme='light'] ::-webkit-scrollbar { background: #f0f2f0; }
+[data-theme='light'] ::-webkit-scrollbar-thumb { background: #c3cac7; border-color: #f0f2f0; }
+
+/* escopo das áreas que mudam de tema: tokens remapeados */
+[data-theme='light'] :is(.hdr, .menu, .gallery, .reveal, .about, .ftr, .a11y, .legal, .nf) {
+  --ink: #f0f2f0;
+  --ink-2: #ffffff;
+  --ink-3: #e3e7e5;
+  --film: #f0f2f0;
+  --white: #101412;
+  --mute: #59625e;
+  --line: rgba(16, 20, 18, 0.12);
+  --c-accent-text: #0a6b4d;
+  --hc-text: #000000;
+  --shadow-dark: 0 30px 60px -36px rgba(16, 20, 18, 0.35), 0 0 0 1px rgba(16, 20, 18, 0.06);
+  --gallery-bg: radial-gradient(ellipse 60% 55% at 78% 42%, rgba(92, 229, 187, 0.14), rgba(92, 229, 187, 0) 70%),
+    radial-gradient(ellipse 50% 40% at 10% 100%, rgba(92, 229, 187, 0.08), rgba(92, 229, 187, 0) 70%), #f0f2f0;
+  color: var(--white);
+}
+/* seções sempre claras (Store, tabela) e verde (contato): contexto de texto escuro no alto contraste */
+:is(.store, .pricing, .contact) { --hc-text: #000000; }
+
+/* botões verdes: texto sempre escuro (no claro o token --ink vira o fundo gelo) */
+[data-theme='light'] :is(.btn--accent, .chip[aria-pressed='true'], .gallery .round:hover) { color: #0b0e0d; }
+[data-theme='light'] .btn--ghost { box-shadow: inset 0 0 0 1px rgba(16, 20, 18, 0.28); }
+[data-theme='light'] .btn--ghost:hover { background: rgba(16, 20, 18, 0.05); }
+
+/* header: barra clara translúcida, legível também sobre as cenas escuras */
+[data-theme='light'] .hdr::before,
+[data-theme='light'] .hdr.is-solid::before {
+  background: rgba(240, 242, 240, 0.86);
+  -webkit-backdrop-filter: blur(14px) saturate(1.2); backdrop-filter: blur(14px) saturate(1.2);
+  box-shadow: 0 1px 0 rgba(16, 20, 18, 0.08);
+}
+[data-theme='light'] .hdr.is-menu::before { background: #f0f2f0; box-shadow: none; }
+[data-theme='light'] .hdr__nav a { color: #3c4441; }
+[data-theme='light'] .hdr__nav a:hover { color: #101412; }
+[data-theme='light'] .hdr__nav a::after { background: var(--c-accent-text); }
+[data-theme='light'] .btn-icon { box-shadow: inset 0 0 0 1px rgba(16, 20, 18, 0.2); }
+[data-theme='light'] .btn-icon:hover { background: rgba(92, 229, 187, 0.2); box-shadow: inset 0 0 0 1px var(--c-accent-text); }
+
+/* menu completo */
+[data-theme='light'] .menu {
+  background:
+    radial-gradient(ellipse 50% 60% at 12% 80%, rgba(92, 229, 187, 0.16), rgba(92, 229, 187, 0) 70%),
+    radial-gradient(ellipse 40% 50% at 90% 10%, rgba(92, 229, 187, 0.1), rgba(92, 229, 187, 0) 70%),
+    #f0f2f0;
+}
+[data-theme='light'] .menu__nav,
+[data-theme='light'] .menu__nav a { border-color: rgba(16, 20, 18, 0.1); }
+[data-theme='light'] .menu__nav a::after { color: rgba(16, 20, 18, 0.35); }
+[data-theme='light'] :is(.menu__nav a:hover, .menu__nav a:focus-visible, .menu__nav a:hover small, .menu__nav a:focus-visible small, .menu__contact a:hover) { color: var(--c-accent-text); }
+[data-theme='light'] .menu__nav a:hover::after,
+[data-theme='light'] .menu__nav a:focus-visible::after { color: var(--c-accent-text); }
+
+/* galeria e abertura pelo rolo (material gelo) */
+[data-theme='light'] .gallery { background: #f0f2f0; }
+[data-theme='light'] .chip { color: #3c4441; box-shadow: inset 0 0 0 1px rgba(16, 20, 18, 0.18); }
+[data-theme='light'] .chip:hover { color: #101412; box-shadow: inset 0 0 0 1px #101412; }
+[data-theme='light'] .reveal__lede { color: #4e5753; }
+[data-theme='light'] .reveal__ph { box-shadow: 0 40px 70px -34px rgba(16, 20, 18, 0.45); }
+
+/* #SOMOSPRO */
+[data-theme='light'] .about {
+  background: radial-gradient(ellipse 70% 60% at 85% 100%, rgba(92, 229, 187, 0.16), rgba(92, 229, 187, 0) 70%), #f0f2f0;
+  box-shadow: 0 -1px 0 rgba(16, 20, 18, 0.06);
+}
+[data-theme='light'] .about__title { color: var(--c-accent-text); }
+[data-theme='light'] .about__text > p:not(.about__lead) { color: #4e5753; }
+
+/* footer */
+[data-theme='light'] .ftr {
+  background: radial-gradient(ellipse 60% 50% at 0% 0%, rgba(92, 229, 187, 0.12), rgba(92, 229, 187, 0) 70%), #e4e8e6;
+  color: #3c4441;
+}
+[data-theme='light'] .ftr__col ul { color: #2d3431; }
+[data-theme='light'] .ftr__col a:hover { color: var(--c-accent-text); }
+
+/* privacidade e 404 */
+[data-theme='light'] .legal p { color: #3c4441; }
+[data-theme='light'] .legal a { color: var(--c-accent-text); }
+[data-theme='light'] .nf { background: radial-gradient(ellipse 60% 60% at 70% 30%, rgba(92, 229, 187, 0.14), rgba(92, 229, 187, 0) 70%), #f0f2f0; }
+[data-theme='light'] .nf__lede { color: #4e5753; }
+[data-theme='light'] .nf__links a { color: #3c4441; }
+[data-theme='light'] .nf__title span,
+[data-theme='light'] .nf__links a:hover { color: var(--c-accent-text); }
+
+/* troca de tema suave (desligada com movimento reduzido: regra .rm de base.css) */
+.theme-anim, .theme-anim *, .theme-anim *::before {
+  transition: background-color 360ms ease, color 360ms ease, border-color 360ms ease, box-shadow 360ms ease !important;
+}

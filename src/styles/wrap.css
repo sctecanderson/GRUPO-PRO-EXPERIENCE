@@ -1,0 +1,134 @@
+/* CENA B — Veículo: faixa clara sobe com o carro → texto → espátula → mão sai → serviços realizados → partida */
+.wrap { position: relative; margin-top: -120vh; height: 674vh; background: radial-gradient(ellipse 90% 70% at 50% 62%, #16201c 0%, var(--film) 62%); }
+.wrap__stage { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; isolation: isolate; }
+
+.wrap__light {
+  position: absolute; inset: 0; z-index: 0; pointer-events: none;
+  background:
+    radial-gradient(ellipse 58% 46% at 50% 58%, rgba(220, 255, 240, 0.1), rgba(220, 255, 240, 0) 70%),
+    radial-gradient(ellipse 44% 30% at 50% 70%, var(--glow), rgba(92, 229, 187, 0) 72%),
+    radial-gradient(ellipse 120% 60% at 50% 120%, rgba(92, 229, 187, 0.07), rgba(92, 229, 187, 0) 70%);
+  opacity: 0;
+}
+
+/* Carro: posição e escala vêm da câmera (JS) — box sem transform, só o inner */
+.wrap__car { position: absolute; z-index: 2; left: 0; top: 0; width: var(--cw, 84vw); aspect-ratio: 3 / 1; }
+.wrap__car-inner { position: absolute; inset: 0; transform-origin: 0 0; will-change: transform; }
+.car { position: absolute; inset: 0; background-repeat: no-repeat; background-position: center; background-size: contain; }
+.car--blank { background-image: image-set(url('/img/obj-truck-blank-1440.avif') type('image/avif'), url('/img/obj-truck-blank-1440.webp') type('image/webp')); }
+.car--wrapped {
+  background-image: image-set(url('/img/obj-truck-wrapped-1440.avif') type('image/avif'), url('/img/obj-truck-wrapped-1440.webp') type('image/webp'));
+}
+.car--wrapped { clip-path: inset(0 100% 0 0); }
+/* sombra de contato sob os pneus */
+.car--shadow {
+  inset: auto 4% 1.5% 4%; height: 10%;
+  background: radial-gradient(ellipse 50% 50% at 50% 50%, rgba(0, 0, 0, 0.85), rgba(0, 0, 0, 0) 70%);
+}
+/* reflexo no piso do estúdio (segue o estado da arte) */
+.car--reflect {
+  top: 97%; bottom: -97%;
+  background-image: image-set(url('/img/obj-truck-wrapped-720.avif') type('image/avif'), url('/img/obj-truck-wrapped-720.webp') type('image/webp'));
+  transform: scaleY(-1); opacity: 0.13; filter: blur(2px);
+  -webkit-mask-image: linear-gradient(0deg, #000 0%, transparent 42%);
+  mask-image: linear-gradient(0deg, #000 0%, transparent 42%);
+}
+/* Rodas: pneu inteiro (círculo) recortado da foto sem adesivos — a única com os pneus completos — girando no cubo.
+   Medidas no canvas normalizado 2400×800 (scripts/normalize-vehicle.mjs): raio do pneu 153px = 6,39% × 19,2%. */
+.car__wheel {
+  background-image: image-set(url('/img/obj-truck-blank-1440.avif') type('image/avif'), url('/img/obj-truck-blank-1440.webp') type('image/webp'));
+  clip-path: ellipse(6.29% 18.87% at var(--hx) var(--hy));
+  transform-origin: var(--hx) var(--hy); transform: rotate(var(--wheel, 0deg));
+}
+.car__wheel--rear { --hx: 26.97%; --hy: 77.37%; }
+.car__wheel--front { --hx: 79.04%; --hy: 77.24%; }
+@media (min-width: 1024px) {
+  .car--blank, .car__wheel { background-image: image-set(url('/img/obj-truck-blank-2400.avif') type('image/avif'), url('/img/obj-truck-blank-2400.webp') type('image/webp')); }
+  .car--wrapped { background-image: image-set(url('/img/obj-truck-wrapped-2400.avif') type('image/avif'), url('/img/obj-truck-wrapped-2400.webp') type('image/webp')); }
+}
+
+/* Faixa clara: base do carro. Sobe do rodapé com ele, acompanha a câmera e corre sob o carro (marcações) */
+.wrap__floor {
+  position: absolute; z-index: 1; left: 0; right: 0; top: var(--floor-y, 110%); height: 100vh; pointer-events: none;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.9) 0, rgba(255, 255, 255, 0) 2px),
+    radial-gradient(ellipse 60% 120px at 50% 0, rgba(92, 229, 187, 0.16), rgba(92, 229, 187, 0) 100%),
+    linear-gradient(180deg, var(--ice) 0, #dfe3e1 28%, #cfd5d2 100%);
+  box-shadow: 0 -18px 50px rgba(0, 0, 0, 0.35);
+}
+.wrap__floor::before {
+  content: ''; position: absolute; left: 0; right: 0; top: clamp(26px, 6vh, 58px); height: 3px;
+  background: repeating-linear-gradient(90deg, rgba(20, 32, 28, 0.26) 0 48px, transparent 48px 116px);
+  background-position-x: var(--lane-x, 0px);
+}
+
+/* Mão com espátula: fica na camada do palco; a câmera move o carro por baixo dela */
+.squeegee {
+  position: absolute; z-index: 4; left: 0; top: 0; width: var(--sw, 45vw); aspect-ratio: 2172 / 724;
+  background: image-set(url('/img/obj-squeegee-1600.avif') type('image/avif'), url('/img/obj-squeegee-1600.webp') type('image/webp')) center / contain no-repeat;
+  filter: drop-shadow(0 28px 26px rgba(0, 0, 0, 0.55));
+  transform-origin: 95% 50%;
+  will-change: transform; visibility: hidden;
+}
+
+.wrap__copy {
+  position: absolute; z-index: 3; left: var(--gutter); top: calc(var(--hdr-h) + 4vh);
+  width: min(50vw, 820px); display: flex; flex-direction: column; gap: 28px;
+}
+.wrap__title { font-size: clamp(2.1rem, 3.9vw, 4.4rem); font-weight: 630; font-stretch: 100%; line-height: 1.04; letter-spacing: -0.022em; }
+.wrap__lede { max-width: 42ch; font-size: var(--t-lede); color: rgba(244, 246, 245, 0.7); }
+.wrap__caption {
+  position: absolute; z-index: 3; left: var(--gutter); bottom: 3.2vh; max-width: 36ch;
+  font-size: var(--t-small); color: #4b5551; opacity: 0;
+}
+
+/* Passagem para a pista (protótipo original): branco em cima, preto embaixo, carro na divisão */
+.wrap__paper { position: absolute; z-index: 1; left: 0; right: 0; bottom: 0; top: var(--paper-top, 110%); background: var(--paper); pointer-events: none; }
+.wrap__ink { position: absolute; z-index: 1; left: 0; right: 0; bottom: 0; top: var(--ink-top, 110%); background: var(--road-ink); pointer-events: none; }
+
+/* Velocímetro: da entrada do carro até o fim da pista */
+.speedo {
+  position: fixed; z-index: 45; right: var(--gutter); bottom: max(3.2vh, env(safe-area-inset-bottom, 0px));
+  display: flex; align-items: baseline; gap: 6px; padding: 9px 14px 8px; border-radius: 999px;
+  background: rgba(11, 14, 13, 0.72); border: 1px solid rgba(92, 229, 187, 0.28);
+  -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+  color: var(--white); font-variant-numeric: tabular-nums; line-height: 1; pointer-events: none;
+  opacity: 0; visibility: hidden; transform: translateY(8px);
+  transition: opacity 0.3s ease, transform 0.3s ease, visibility 0s linear 0.3s;
+}
+.speedo.is-on { opacity: 1; visibility: visible; transform: none; transition-delay: 0s; }
+.speedo b { min-width: 3ch; text-align: right; font-size: 1.15rem; font-weight: 650; letter-spacing: 0.02em; }
+.speedo small { font-size: 0.66rem; font-weight: 600; letter-spacing: 0.12em; color: var(--pro); }
+.speedo::before {
+  content: ''; align-self: center; width: 7px; height: 7px; margin-right: 4px; border-radius: 50%;
+  background: var(--pro); opacity: calc(0.25 + var(--speed, 0) * 3);
+  box-shadow: 0 0 calc(var(--speed, 0) * 60px) var(--pro);
+}
+
+@media (max-width: 767px) {
+  .wrap { height: 628vh; }
+  /* no celular as paradas ocupam a direita da pista: indicador embaixo, à esquerda, sobre o asfalto */
+  .speedo { left: var(--gutter); right: auto; padding: 7px 11px 6px; }
+  .wrap__caption { left: calc(var(--gutter) + 122px); }
+  .speedo b { font-size: 1rem; }
+  .wrap__copy { width: auto; right: var(--gutter); top: calc(var(--hdr-h) + 3vh); gap: 16px; }
+  .wrap__title { font-size: clamp(1.9rem, 8.6vw, 2.8rem); }
+  .wrap__lede { font-size: 0.95rem; }
+  .wrap__caption { right: var(--gutter); bottom: 5svh; }
+}
+
+/* Sem animação: veículo já envelopado sobre a faixa clara; serviços realizados em fluxo normal abaixo */
+.rm .wrap { height: auto; margin-top: 0; }
+.rm .wrap__stage { position: relative; min-height: 100vh; }
+.rm .wrap__light, .rm .wrap__caption { opacity: 1; }
+.rm .car--wrapped { clip-path: none; }
+.rm .car--blank { display: none; } /* pneus completos vêm das rodas (.car__wheel) */
+.rm .wrap__car { left: 8vw; top: calc(88vh - 28vw); width: 84vw; }
+.rm .wrap__floor { top: 88vh; height: 12vh; }
+.rm .wrap__caption { top: calc(100vh - 3.2vh - 1.6em); bottom: auto; }
+.rm .wrap__paper, .rm .wrap__ink { display: none; }
+.rm .speedo { display: none; }
+@media (max-width: 767px) {
+  .rm .wrap__car { left: 3vw; width: 94vw; top: calc(78vh - 31.3vw); }
+  .rm .wrap__floor { top: 78vh; height: 22vh; }
+}

@@ -1,0 +1,22 @@
+{
+  "_leia": "Dados comerciais da Grupo PRO Store. Preços em reais (min = 'a partir de'; max = maior variação; null = 'Sob consulta'). Valores das referências comerciais informadas pelo cliente em 30/11/2026, AINDA A CONFIRMAR antes da publicação. Para ocultar todos os preços (Sob consulta), trocar showPrices para false. Benefícios só aparecem com confirmed = true. Nenhum desconto da Black Week e nenhuma disponibilidade de estoque estão aqui.",
+  "currency": "BRL",
+  "showPrices": true,
+  "prices": {
+    "backdrop": { "min": 2399, "max": 4858 },
+    "balcao": { "min": 1500, "max": null },
+    "display": null,
+    "quadro-dust2": { "min": 319.9, "max": 399.9 },
+    "quadro-mirage": { "min": 319.9, "max": 399.9 },
+    "rollup": null,
+    "tecido": { "min": 699, "max": 1518 }
+  },
+  "benefits": [
+    { "id": "frete", "icon": "truck", "title": "Frete grátis Sul e Sudeste", "detail": "Condições e valor mínimo a confirmar", "confirmed": false },
+    { "id": "desconto", "icon": "tag", "title": "Desconto na primeira compra", "detail": "Percentual a confirmar", "confirmed": false },
+    { "id": "parcelas", "icon": "card", "title": "Parcelamento sem juros", "detail": "Número de parcelas a confirmar", "confirmed": false },
+    { "id": "producao", "icon": "factory", "title": "Produção própria", "detail": "Feito pela nossa equipe em Brusque/SC", "confirmed": true },
+    { "id": "arte", "icon": "brush", "title": "Personalizado com a sua marca", "detail": "Impressão com a sua identidade visual", "confirmed": true },
+    { "id": "atendimento", "icon": "chat", "title": "Orçamento pelo WhatsApp", "detail": "Atendimento direto com a equipe", "confirmed": true }
+  ]
+}

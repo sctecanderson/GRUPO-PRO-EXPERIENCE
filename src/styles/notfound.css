@@ -1,0 +1,49 @@
+/* 404 personalizada: a pista do site vista de cima termina numa barreira; o carro da frota chega e para */
+.nf {
+  position: relative; min-height: 100vh; min-height: 100svh; overflow: hidden;
+  display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 0.8fr); align-items: center; gap: 4vw;
+  padding: calc(var(--hdr-h) + 4vh) var(--gutter) 6vh;
+  background:
+    radial-gradient(ellipse 50% 60% at 18% 72%, rgba(92, 229, 187, 0.12), rgba(92, 229, 187, 0) 70%),
+    radial-gradient(ellipse 40% 50% at 78% 30%, rgba(92, 229, 187, 0.07), rgba(92, 229, 187, 0) 70%),
+    var(--ink);
+}
+.nf__top { position: absolute; top: 0; left: 0; right: 0; height: var(--hdr-h); display: flex; align-items: center; padding: 0 var(--gutter); z-index: 3; }
+.nf__top img { height: 30px; width: auto; }
+.nf__copy { position: relative; z-index: 2; display: flex; flex-direction: column; gap: 26px; max-width: 640px; }
+.nf__title { font-size: clamp(2.4rem, 4.6vw, 5.4rem); font-weight: 630; line-height: 1.02; letter-spacing: -0.025em; }
+.nf__title span { color: var(--pro); }
+.nf__lede { max-width: 46ch; font-size: var(--t-lede); color: rgba(244, 246, 245, 0.72); }
+.nf__ctas { display: flex; flex-wrap: wrap; gap: 12px; }
+.nf__links { display: flex; flex-wrap: wrap; gap: 4px 22px; padding-top: 18px; border-top: 1px solid var(--line); font-size: 0.92rem; }
+.nf__links a { color: rgba(244, 246, 245, 0.8); padding-block: 6px; transition: color var(--dur-fast) ease; }
+.nf__links a:hover, .nf__links a:focus-visible { color: var(--pro); }
+
+.nf__scene { position: relative; z-index: 1; align-self: stretch; margin-block: calc(-1 * (var(--hdr-h) + 4vh)) -6vh; }
+.nf__road { position: absolute; inset: 0; width: 100%; height: 100%; }
+/* marcação de pavimento: alongada no sentido da pista, dentro da faixa */
+.nf__paint { font-family: var(--f-display); font-weight: 760; font-stretch: 100%; font-size: 84px; letter-spacing: -1px; fill: rgba(236, 240, 238, 0.8); }
+.nf__car {
+  /* largura proporcional à pista (que escala pela altura da cena): ~1/4 da faixa, na mão direita */
+  position: absolute; left: 50%; bottom: 7%; height: 17%; aspect-ratio: 540 / 1080; transform-origin: center; margin-left: 1%;
+  background: image-set(url('/img/obj-car-top-540.avif') type('image/avif'), url('/img/obj-car-top-540.webp') type('image/webp')) center / contain no-repeat;
+  filter: drop-shadow(0 18px 14px rgba(0, 0, 0, 0.65));
+}
+/* animação só sem movimento reduzido (.rm: sistema ou escolha do visitante) */
+html:not(.rm) .nf__car { animation: nf-arrive 2.4s var(--ease-out) both 0.3s; }
+html:not(.rm) .nf__copy > * { animation: nf-in 0.9s var(--ease-out) both; }
+html:not(.rm) .nf__copy > *:nth-child(2) { animation-delay: 0.08s; }
+html:not(.rm) .nf__copy > *:nth-child(3) { animation-delay: 0.16s; }
+html:not(.rm) .nf__copy > *:nth-child(n + 4) { animation-delay: 0.24s; }
+@keyframes nf-arrive { from { transform: translateY(60vh); } to { transform: none; } }
+@keyframes nf-in { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
+
+/* celular: pista em cima, texto e ações embaixo */
+@media (max-width: 767px) {
+  .nf { grid-template-columns: 1fr; grid-template-rows: 44svh auto; align-items: start; gap: 8px; padding-top: 0; }
+  .nf__scene { grid-row: 1; margin: 0 calc(-1 * var(--gutter)); }
+  .nf__copy { grid-row: 2; gap: 18px; }
+  .nf__title { font-size: clamp(2rem, 9vw, 2.8rem); }
+  .nf__ctas .btn { flex: 1 1 100%; }
+  .nf__car { bottom: 6%; }
+}
