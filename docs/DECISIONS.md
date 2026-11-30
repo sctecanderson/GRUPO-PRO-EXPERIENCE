@@ -142,3 +142,6 @@ Fase 01 aprovada em 29/11/2026, com ajustes. Proposta: `docs/fase-01/proposta.ht
 - Repositório Git na raiz `GRUPO-PRO/` (inclui `SITE-NOVO`, `REFERENCIA-ORIGINAL`, `docs`, `README.md`, `CLAUDE.md`). Privado no GitHub: `GRUPO-PRO-EXPERIENCE`, tag `v1.0.0-rc.1`.
 - Versionados: fontes, `assets/src` (originais), `public/img` (gerados — o projeto roda após `npm ci` sem regenerar), vídeo, `package-lock.json`, `.env.production`/`.env.development` (só o domínio público). Fora: `node_modules`, `dist`, capturas de teste, `test-results`, `.env.local`.
 - Node recomendado 22 LTS (`SITE-NOVO/.nvmrc`; `engines` >= 20.19 por exigência do Vite 8).
+
+## 404 personalizada (29/11/2026)
+- `SITE-NOVO/404.html` + `src/notfound.ts` + `src/styles/notfound.css`: mesma linguagem da pista do site — vista aérea, "404" como marcação de pavimento (alongada, dentro da faixa), barreira listrada verde/preta no fim da estrada e o carro da frota chegando (animação de 2,4s; estática com movimento reduzido). Título "Esta rota não leva a lugar nenhum.", botões Voltar ao início / WhatsApp e atalhos (Serviços, Portfólio, Backdrop PRO, Store, Contato). Celular: pista em cima, texto e ações embaixo. noindex. A hospedagem precisa servir este arquivo como página de erro.

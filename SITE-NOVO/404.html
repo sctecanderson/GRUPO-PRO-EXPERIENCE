@@ -5,18 +5,56 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Página não encontrada · Grupo PRO</title>
   <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#0B0E0D">
   <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
 </head>
 <body>
-  <main class="legal legal--404">
-    <p class="eyebrow"><span class="dot"></span>Erro 404</p>
-    <h1>Esta página saiu do mapa.</h1>
-    <p>O endereço pode ter mudado ou não existir mais. Volte ao início ou fale direto com o atendimento.</p>
-    <p class="legal__actions">
-      <a class="btn btn--accent" href="/">Voltar ao início</a>
-      <a class="btn btn--ghost" href="https://wa.me/5547992911559?text=Ol%C3%A1!%20Vim%20pelo%20site%20e%20gostaria%20de%20um%20or%C3%A7amento." target="_blank" rel="noopener">Falar no WhatsApp</a>
-    </p>
+  <main class="nf">
+    <header class="nf__top">
+      <a href="/" aria-label="Grupo PRO, página inicial"><img src="/img/logo-grupopro-525.webp" alt="Grupo PRO Comunicação" width="525" height="141"></a>
+    </header>
+
+    <section class="nf__copy" aria-labelledby="nf-title">
+      <p class="eyebrow"><span class="dot"></span>Erro 404</p>
+      <h1 class="nf__title" id="nf-title">Esta rota não leva <span>a lugar nenhum.</span></h1>
+      <p class="nf__lede">A página que você procurou mudou de endereço ou não existe mais. Volte para o início ou siga por um dos caminhos abaixo.</p>
+      <div class="nf__ctas">
+        <a class="btn btn--accent btn--lg" href="/">Voltar ao início <span aria-hidden="true">→</span></a>
+        <a class="btn btn--ghost btn--lg" href="https://wa.me/5547992911559?text=Ol%C3%A1!%20Vim%20pelo%20site%20e%20gostaria%20de%20um%20or%C3%A7amento." target="_blank" rel="noopener">Falar no WhatsApp</a>
+      </div>
+      <nav class="nf__links" aria-label="Atalhos do site">
+        <a href="/#servicos">Serviços</a>
+        <a href="/#portfolio">Portfólio</a>
+        <a href="/#eventos">Backdrop PRO</a>
+        <a href="/#store">Store</a>
+        <a href="/#contato">Contato</a>
+      </nav>
+    </section>
+
+    <!-- pista vista de cima: o carro da frota chega e a estrada termina na barreira -->
+    <div class="nf__scene" aria-hidden="true">
+      <svg class="nf__road" viewBox="0 0 400 900" preserveAspectRatio="xMidYMax meet" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <pattern id="nf-asph" patternUnits="userSpaceOnUse" width="256" height="256"><image href="/img/tex-asphalt-512.webp" width="256" height="256"/></pattern>
+          <pattern id="nf-stripe" patternUnits="userSpaceOnUse" width="28" height="28" patternTransform="rotate(45)"><rect width="14" height="28" fill="#5ce5bb"/><rect x="14" width="14" height="28" fill="#0b0e0d"/></pattern>
+          <linearGradient id="nf-fade" x1="0" y1="1" x2="0" y2="0"><stop offset=".55" stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+          <mask id="nf-mask"><rect width="400" height="900" fill="url(#nf-fade)"/></mask>
+        </defs>
+        <g mask="url(#nf-mask)">
+          <rect x="88" y="130" width="224" height="800" fill="#1d2220"/>
+          <rect x="100" y="130" width="200" height="800" fill="rgba(236,240,238,.55)"/>
+          <rect x="104" y="130" width="192" height="800" fill="url(#nf-asph)"/>
+          <path d="M200 340 V900" stroke="rgba(236,240,238,.75)" stroke-width="3" stroke-dasharray="30 26"/>
+        </g>
+        <!-- "404" pintado no asfalto -->
+        <text class="nf__paint" text-anchor="middle" transform="translate(200 316) scale(1 1.75)">404</text>
+        <!-- barreira de fim de pista -->
+        <rect x="92" y="150" width="216" height="26" rx="4" fill="url(#nf-stripe)"/>
+        <rect x="92" y="150" width="216" height="26" rx="4" fill="none" stroke="rgba(0,0,0,.4)"/>
+      </svg>
+      <div class="nf__car"></div>
+    </div>
   </main>
-  <script type="module" src="/src/privacy.ts"></script>
+  <script type="module" src="/src/notfound.ts"></script>
 </body>
 </html>
