@@ -1,0 +1,11 @@
+.legal { max-width: 72ch; margin: 0 auto; padding: 12vh var(--gutter) 14vh; display: flex; flex-direction: column; gap: 18px; }
+.legal h1 { font-size: clamp(2.2rem, 5vw, 4rem); font-weight: 820; font-stretch: 110%; letter-spacing: -0.03em; line-height: 0.95; margin: 24px 0 8px; }
+.legal h2 { font-family: var(--f-body); font-size: 1.1rem; font-weight: 700; margin-top: 20px; }
+.legal p { color: rgba(244, 246, 245, 0.78); }
+.legal a { color: var(--pro); }
+.legal__meta { font-size: 0.9rem; color: var(--mute) !important; }
+.legal__back { font-size: 0.9rem; }
+.legal--404 { min-height: 100vh; justify-content: center; }
+.legal__actions { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 12px; }
+.legal__actions .btn { color: inherit; }
+.legal__actions .btn--accent { color: var(--ink); }

@@ -1,0 +1,136 @@
+/* CENA C — Jornada pelos serviços (vista aérea) + rolo que abre a galeria */
+.road { position: relative; height: 940vh; background: var(--film); }
+.road__glow {
+  position: absolute; z-index: 2; left: 0; top: 0; width: 46vmax; height: 46vmax; margin: -23vmax 0 0 -23vmax; pointer-events: none;
+  background: radial-gradient(circle, var(--glow) 0%, rgba(92, 229, 187, 0.05) 38%, rgba(92, 229, 187, 0) 68%);
+  will-change: transform;
+}
+.road__stage { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; isolation: isolate; }
+
+/* Chão: textura escura com vinheta, sob o mundo */
+.road__stage::before {
+  content: ''; position: absolute; inset: 0; z-index: 0;
+  background:
+    radial-gradient(ellipse 80% 70% at 50% 50%, rgba(0, 0, 0, 0) 40%, rgba(0, 0, 0, 0.5) 100%),
+    radial-gradient(ellipse 70% 50% at 70% 20%, rgba(92, 229, 187, 0.05), rgba(92, 229, 187, 0) 70%),
+    url('/img/tex-asphalt-512.webp') 0 0 / 512px repeat;
+  opacity: 0.35;
+}
+.road__view { position: absolute; inset: 0; z-index: 1; perspective: 1100px; perspective-origin: 50% 0%; transform-origin: 50% 100%; }
+.road__world { position: absolute; left: 0; top: 0; width: 100%; will-change: transform; }
+.road__svg { position: absolute; left: 0; top: 0; overflow: visible; }
+
+/* Carro (vista superior real do mesmo veículo) */
+.road__car {
+  position: absolute; z-index: 3; left: 0; top: 0; aspect-ratio: 540 / 1080; opacity: 0;
+  background: image-set(url('/img/obj-car-top-540.avif') type('image/avif'), url('/img/obj-car-top-540.webp') type('image/webp')) center / contain no-repeat;
+  filter: drop-shadow(0 18px 14px rgba(0, 0, 0, 0.65)) drop-shadow(0 4px 4px rgba(0, 0, 0, 0.5));
+  will-change: transform;
+}
+
+/* Abertura da cena */
+.road__head { position: absolute; z-index: 4; left: var(--gutter); top: calc(var(--hdr-h) + 4vh); display: flex; flex-direction: column; gap: 18px; pointer-events: none; }
+.road__title { font-size: var(--t-h2); font-weight: var(--w-display); font-stretch: 106%; line-height: 0.98; letter-spacing: -0.025em; text-transform: uppercase; }
+
+/* Paradas */
+.road__stations { position: absolute; inset: 0; z-index: 2; }
+.station {
+  --k: 0; --py: 0px;
+  position: absolute; width: 34vw; transform: translateY(-50%);
+  display: flex; flex-direction: column; gap: 18px;
+}
+.station--l { left: 5vw; }
+.station--r { left: 61vw; }
+.station__media {
+  position: relative; aspect-ratio: 4 / 3; overflow: hidden; border-radius: var(--radius-media); background: var(--ink-3);
+  box-shadow: var(--shadow-dark);
+  opacity: calc(0.18 + var(--k) * 0.82);
+  transform: scale(calc(0.92 + var(--k) * 0.08));
+  transition: none;
+}
+.station__media picture, .station__media img { width: 100%; height: 118%; }
+.station__media img { object-fit: cover; transform: translateY(calc(-8% + var(--py))); }
+.station__media--type { display: grid; place-items: center; background: radial-gradient(circle at 30% 30%, color-mix(in srgb, var(--c) 30%, var(--ink-3)), var(--ink-2)); }
+.station__media--type span { font-family: var(--f-display); font-weight: 850; font-stretch: 120%; font-size: clamp(2rem, 3.6vw, 3.6rem); text-transform: uppercase; color: var(--c); letter-spacing: -0.02em; }
+.station__txt {
+  display: grid; grid-template-columns: auto 1fr; column-gap: 16px; row-gap: 10px; align-items: baseline;
+  opacity: var(--k); transform: translateY(calc((1 - var(--k)) * 24px));
+}
+.station__n { grid-row: span 2; font-size: var(--t-small); color: var(--pro); font-weight: 600; min-width: 2ch; }
+.station h3 { font-size: clamp(1.3rem, 1.9vw, 1.95rem); font-weight: 650; font-stretch: 104%; letter-spacing: -0.015em; line-height: 1.08; }
+.station p { font-size: 0.95rem; line-height: 1.55; color: rgba(244, 246, 245, 0.68); max-width: 40ch; grid-column: 2; }
+.station__brand { grid-column: 2; display: inline-flex; align-items: center; gap: 8px; font-size: var(--t-small); color: var(--mute); margin-top: 4px; }
+.station__brand::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: var(--c); }
+.station--arrival { width: 38vw; }
+.station--arrival.station--l { left: 4vw; }
+.station--arrival.station--r { left: 58vw; }
+.station--arrival .station__n { grid-row: auto; }
+
+/* Índice do percurso */
+.road__index {
+  --prog: 0;
+  position: absolute; z-index: 4; left: 50%; bottom: 3.2vh; transform: translateX(-50%); margin: 0; padding: 0 0 12px; list-style: none;
+  display: flex; gap: 0; font-size: 0.8rem; color: rgba(244, 246, 245, 0.32); opacity: 0; pointer-events: none;
+}
+.road__index::before { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 2px; border-radius: 2px; background: rgba(244, 246, 245, 0.14); }
+.road__index::after { content: ''; position: absolute; left: 0; bottom: 0; height: 2px; border-radius: 2px; width: calc(100% * var(--prog)); background: var(--pro); }
+.road__index li { display: none; gap: 10px; color: var(--white); font-weight: 500; white-space: nowrap; min-width: 260px; justify-content: center; }
+.road__index li span { color: var(--pro); }
+.road__index li.is-on { display: flex; }
+.road__stage::after { content: ''; position: absolute; inset: auto 0 0; height: 16vh; z-index: 3; pointer-events: none; background: linear-gradient(0deg, rgba(14, 16, 15, 0.85), rgba(14, 16, 15, 0)); }
+
+/* Material desenrolado: abertura da galeria (fundo gelo) */
+.reveal { position: absolute; inset: 0; z-index: 6; background: var(--gallery-bg); color: var(--white); clip-path: inset(0 100% 0 0); }
+.reveal__inner {
+  position: absolute; inset: 0; padding: calc(var(--hdr-h) + 6vh) var(--gutter) 8vh;
+  display: grid; grid-template-columns: 0.9fr 1.1fr; gap: 4vw; align-items: center;
+}
+.reveal__copy { display: flex; flex-direction: column; gap: 28px; }
+.reveal__title { font-size: var(--t-h2); font-weight: var(--w-display); font-stretch: 106%; line-height: 0.98; letter-spacing: -0.025em; text-transform: uppercase; }
+.reveal__lede { max-width: 38ch; color: rgba(244, 246, 245, 0.72); font-size: var(--t-lede); }
+.eyebrow--dark { color: #59615e; }
+.reveal__photos { position: relative; height: 100%; min-height: 0; }
+.reveal__ph { position: absolute; margin: 0; overflow: hidden; border-radius: var(--radius-media); box-shadow: 0 50px 80px -30px rgba(0, 0, 0, 0.8); }
+.reveal__ph img { width: 100%; height: 100%; object-fit: cover; }
+.reveal__ph picture { height: 100%; }
+.reveal__ph--0 { left: 0; top: 4%; width: 52%; aspect-ratio: 1; }
+.reveal__ph--1 { right: 0; top: 18%; width: 44%; aspect-ratio: 4 / 5; }
+.reveal__ph--2 { left: 30%; bottom: 0; width: 34%; aspect-ratio: 3 / 4; }
+/* sombra da curvatura do material junto ao rolo */
+.reveal__shade { position: absolute; z-index: 7; top: 0; bottom: 0; left: 0; width: 90px; pointer-events: none; opacity: 0;
+  background: linear-gradient(90deg, rgba(0, 0, 0, 0) 0%, rgba(0, 0, 0, 0.25) 60%, rgba(0, 0, 0, 0.6) 100%); }
+
+/* Rolo: tamanho grande; antebraço sempre sai pela direita do quadro */
+.roll {
+  position: absolute; z-index: 8; left: 0; top: 0; aspect-ratio: 1671 / 941; visibility: hidden;
+  background: image-set(url('/img/obj-vinyl-roll-1600.avif') type('image/avif'), url('/img/obj-vinyl-roll-1600.webp') type('image/webp')) center / contain no-repeat;
+  /* esconde o filme preto que a foto traz à esquerda do rolo: o material revelado é a própria próxima cena */
+  -webkit-mask-image: linear-gradient(90deg, transparent 0, transparent 31.5%, #000 32.5%);
+  mask-image: linear-gradient(90deg, transparent 0, transparent 31.5%, #000 32.5%);
+  filter: drop-shadow(-24px 0 30px rgba(0, 0, 0, 0.35));
+  will-change: transform;
+}
+
+@media (max-width: 767px) {
+  .road { height: 760vh; }
+  .station, .station--l, .station--r { left: 33vw; width: 62vw; }
+  .station--arrival, .station--arrival.station--l, .station--arrival.station--r { left: 33vw; width: 62vw; }
+  .station h3 { font-size: 1.2rem; }
+  .station p { font-size: 0.85rem; }
+  .station__txt { column-gap: 10px; }
+  .road__index { display: none; }
+  .reveal__inner { grid-template-columns: 1fr; grid-template-rows: auto 1fr; gap: 28px; padding-bottom: 5svh; }
+  .reveal__title { font-size: var(--t-mobile-h2); }
+  .road__title { font-size: var(--t-mobile-h2); }
+}
+
+/* Sem animação: lista simples de serviços + abertura da galeria em fluxo normal */
+.rm .road { height: auto; }
+.rm .road__stage { position: relative; height: auto; overflow: visible; padding: calc(var(--hdr-h) + 40px) var(--gutter) 80px; display: flex; flex-direction: column; }
+.rm .road__head { order: -1; }
+.rm .road__stage::after { display: none; }
+.rm .road__view, .rm .road__car, .rm .roll, .rm .reveal__shade, .rm .road__index { display: none; }
+.rm .road__head { position: relative; left: 0; top: 0; margin-bottom: 48px; }
+.rm .road__stations { position: relative; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); gap: 48px 32px; }
+.rm .station { position: relative; left: auto; width: auto; transform: none; --k: 1; }
+.rm .reveal { position: relative; clip-path: none; margin: 80px calc(-1 * var(--gutter)) -80px; min-height: 100vh; }

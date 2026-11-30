@@ -1,0 +1,60 @@
+{
+  "_leia": "Tabela comercial. Para publicar valores: preencha 'price' (número, em reais) em cada modelo e troque 'published' para true. Condições de pagamento só aparecem com conditions.published = true. Nenhum valor da Black Week está aqui.",
+  "currency": "BRL",
+  "published": false,
+  "conditions": {
+    "published": false,
+    "items": []
+  },
+  "production": "Produção em até 7 dias úteis após aprovação da arte e confirmação do pagamento. O prazo final é confirmado na proposta, junto com o transporte para o seu CEP.",
+  "notes": [
+    "A criação da arte não está inclusa. Se precisar, desenvolvemos o layout mediante condição informada na proposta.",
+    "Envie a arte em CMYK para aprovação antes da produção."
+  ],
+  "sizes": [
+    { "id": "150", "width": 150, "height": 225, "use": "Para espaços compactos e cenários menores." },
+    { "id": "225", "width": 225, "height": 225, "use": "Opção intermediária para apresentações e ações." },
+    { "id": "300", "width": 300, "height": 225, "use": "Versátil para eventos, fotos e presença de marca." },
+    { "id": "375", "width": 375, "height": 225, "use": "Mais área de exposição para cenários amplos." },
+    { "id": "450", "width": 450, "height": 225, "use": "A maior largura da linha para destacar sua comunicação." }
+  ],
+  "lines": [
+    {
+      "id": "backdrop",
+      "label": "Backdrop PRO",
+      "title": "Backdrop PRO",
+      "summary": "Estrutura pantográfica de alumínio retrátil, tecido Oxford personalizado sem emenda com velcro e bag de transporte.",
+      "includes": ["Estrutura pantográfica de alumínio", "Tecido Oxford personalizado sem emenda", "Fixação por velcro", "Bag de transporte"],
+      "unit": "kit",
+      "prices": { "150": null, "225": null, "300": null, "375": null, "450": null }
+    },
+    {
+      "id": "combo",
+      "label": "Combo com Balcão",
+      "title": "Backdrop PRO + Balcão PRO",
+      "summary": "Sua marca no cenário e no ponto de atendimento. 1 combo = 1 Backdrop PRO + 1 Balcão PRO.",
+      "includes": ["Kit Backdrop PRO completo", "Balcão PRO: estrutura em metal dobrável", "Tampo em MDF preto", "Impressão personalizada em Oxford HD"],
+      "specs": [["Balcão montado", "79 × 42 × 100 cm"], ["Balcão desmontado", "79 × 42 × 10 cm"], ["Peso do balcão", "10 kg"]],
+      "unit": "combo",
+      "prices": { "150": null, "225": null, "300": null, "375": null, "450": null }
+    },
+    {
+      "id": "blackout",
+      "label": "Blackout",
+      "title": "Blackout para Backdrop PRO",
+      "summary": "Opcional aplicado na parte interna do Backdrop para reduzir a passagem de luz e a transparência do tecido. Também para quem já possui o Backdrop PRO.",
+      "includes": ["Aplicação interna", "Reduz passagem de luz", "Compatível com todos os tamanhos"],
+      "unit": "unidade",
+      "prices": { "150": null, "225": null, "300": null, "375": null, "450": null }
+    },
+    {
+      "id": "tecido",
+      "label": "Tecidos e reposição",
+      "title": "Tecido adicional ou reposição",
+      "summary": "Troque a comunicação visual e continue usando sua estrutura Backdrop PRO, sem comprar outra estrutura.",
+      "includes": ["Tecido Oxford sublimado sem emenda", "Fosco antirreflexo, ideal para fotos e vídeos", "Lavável e não amassa"],
+      "unit": "tecido",
+      "prices": { "150": null, "225": null, "300": null, "375": null, "450": null }
+    }
+  ]
+}

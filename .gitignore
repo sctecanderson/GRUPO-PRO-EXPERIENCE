@@ -1,0 +1,21 @@
+# dependências e saídas geradas
+node_modules/
+SITE-NOVO/dist/
+SITE-NOVO/test-results/
+SITE-NOVO/playwright-report/
+SITE-NOVO/tests/screens/
+.vite/
+*.log
+npm-debug.log*
+
+# ambiente local e segredos (os .env.production/.env.development só têm o domínio público)
+.env
+.env.local
+.env.*.local
+
+# sistema / editores
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
