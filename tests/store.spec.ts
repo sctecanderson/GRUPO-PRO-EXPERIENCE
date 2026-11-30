@@ -20,8 +20,11 @@ test('store: categorias, links, imagens e segunda foto', async ({ page }) => {
     if (h.startsWith('#')) expect(await page.locator(h).count(), h).toBe(1);
     else expect(h).toMatch(/^https:\/\/wa\.me\/5547992911559\?text=/);
   }
-  // preços vêm do arquivo de dados (formato brasileiro)
-  await expect(store.locator('.price b').first()).toHaveText('R$ 2.399,00');
+  // preços suspensos até a confirmação (src/content/store.json): nenhum valor na vitrine
+  const prices = store.locator('.price b');
+  await expect(prices).toHaveText(Array(await prices.count()).fill('Sob consulta'));
+  await expect(prices).toHaveCount(7);
+  await expect(store).not.toContainText('R$');
 
   // segunda foto pelo botão (toque) — sem depender de hover
   const first = store.locator('[data-product]').first();
