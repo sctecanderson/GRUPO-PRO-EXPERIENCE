@@ -64,9 +64,9 @@ test('fechamento: marca em contorno ao fundo e botão legível nos dois temas', 
   for (const tema of ['dark', 'light']) {
     await page.evaluate((t) => { document.documentElement.dataset.theme = t; }, tema);
     const botao = fim.locator('.btn--accent');
-    const [fundo, texto] = await botao.evaluate((el) => [getComputedStyle(el).backgroundColor, getComputedStyle(el).color]);
-    expect(texto, `texto do botão no tema ${tema}`).not.toBe(fundo);
-    expect(texto).toBe('rgb(244, 246, 245)');
+    // a cor transita ao trocar o tema: o toHaveCSS espera o valor final
+    await expect(botao, `texto do botão no tema ${tema}`).toHaveCSS('color', 'rgb(244, 246, 245)');
+    await expect(botao).toHaveCSS('background-color', 'rgb(11, 14, 13)');
   }
 });
 
@@ -82,7 +82,12 @@ test('valores: preços, parcelamento, totais e pedido pelo WhatsApp', async ({ p
     await expect(m.locator('.vl-pay__out')).toContainText(`Total no cartão ${t10}`);
   }
   await expect(models.nth(2).locator('.vl-badge')).toHaveText('Mais procurado');
-  await expect(models.nth(3).locator('.vl-model__dims')).toContainText('A confirmar');
+  // medidas com laterais de todos os modelos, sem "A confirmar", e as duas laterais desenhadas
+  for (const [i, laterais] of ['220', '296', '370', '445', '520'].entries()) {
+    await expect(models.nth(i).locator('.vl-model__dims')).toContainText(`Com laterais${laterais} × 225 cm`);
+    await expect(models.nth(i).locator('.d-side')).toHaveCount(2);
+  }
+  await expect(page.locator('.vl-model__dims .is-pending')).toHaveCount(0);
 
   // PRO 300: à vista → mensagem igual à referência comercial
   const m300 = models.nth(2);

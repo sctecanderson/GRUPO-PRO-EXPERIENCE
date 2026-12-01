@@ -8,7 +8,8 @@
  *   a página mostra "condição confirmada pelo atendimento" e nunca calcula juros por conta própria.
  * - Total no cartão = n × parcela (arredondado em centavos).
  * Valores das referências comerciais informadas pelo cliente em 01/12/2026.
- * PENDENTE: valores oficiais de 3x e 6x; medida com laterais do PRO 375 e PRO 450.
+ * Medidas com laterais informadas em 01/12/2026: PRO 375 = 445 cm e PRO 450 = 520 cm.
+ * PENDENTE: valores oficiais de 3x e 6x.
  */
 import pricing from './pricing.json' with { type: 'json' };
 
@@ -48,8 +49,8 @@ export const backdrop: BackdropModel[] = [
   model('150', 220, offer(2399, 289.9)),
   model('225', 296, offer(2999, 369.9)),
   model('300', 370, offer(3499, 399.9), 'Mais procurado'),
-  model('375', null, offer(4299, 489.9)),
-  model('450', null, offer(4799, 539.9)),
+  model('375', 445, offer(4299, 489.9)),
+  model('450', 520, offer(4799, 539.9)),
 ];
 
 export const balcao = {
