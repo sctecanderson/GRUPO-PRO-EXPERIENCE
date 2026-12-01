@@ -11,6 +11,7 @@ import './styles/event.css';
 import './styles/store.css';
 import './styles/closing.css';
 import './styles/consent.css';
+import './styles/floating.css';
 import './styles/theme.css';
 import './styles/a11y.css';
 
@@ -27,6 +28,7 @@ import { initClosing } from './scenes/closing';
 import { initSpeedo } from './lib/speedo';
 import { initAnalytics } from './lib/analytics';
 import { initConsent } from './lib/consent';
+import { initFloating } from './components/floating';
 
 initSmoothScroll();
 initHeader();
@@ -40,6 +42,7 @@ initEvent();
 initStore();
 initClosing();
 initConsent();
+initFloating();
 initAnalytics();
 
 // Recalcula posições quando fontes e imagens terminam de carregar

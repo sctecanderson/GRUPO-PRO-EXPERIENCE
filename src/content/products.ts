@@ -1,6 +1,6 @@
 // Produtos da Grupo PRO Store (fotos oficiais de estúdio, 1:1, fundo gelo — assets/src/store).
 // Textos e especificações: apenas o que a empresa publica ou o que aparece nas fotos oficiais.
-// Preços, variações e benefícios ficam em src/content/store.json (nunca no HTML).
+// Preços: src/content/valores.ts (Backdrop e Balcão) e src/content/store.json (demais). Nunca no HTML.
 
 export type CategoryId = 'letras' | 'quadros' | 'backdrop' | 'adesivos' | 'banners';
 
@@ -15,6 +15,8 @@ export interface Product {
   /** link secundário (seção do próprio site) */
   anchor?: string;
   anchorLabel?: string;
+  /** produto com valores publicados: CTA principal leva à seção dele na página /valores/ */
+  valores?: { href: string; label: string };
 }
 
 export const products: Product[] = [
@@ -24,6 +26,7 @@ export const products: Product[] = [
     text: 'Estrutura pantográfica de alumínio com tecido Oxford personalizado sem emenda e bag de transporte.',
     specs: ['150 a 450 × 225 cm', 'Montagem sem ferramentas'],
     anchor: '#tabela', anchorLabel: 'Ver tamanhos',
+    valores: { href: '/valores/#backdrop', label: 'Ver valores e tamanhos' },
   },
   {
     id: 'balcao', name: 'Balcão PRO', category: 'backdrop', img: 'store-balcao',
@@ -31,6 +34,7 @@ export const products: Product[] = [
     text: 'Estrutura em metal dobrável, tampo em MDF preto e impressão personalizada em Oxford HD.',
     specs: ['79 × 42 × 100 cm montado', '10 kg'],
     anchor: '#tabela', anchorLabel: 'Ver opções',
+    valores: { href: '/valores/#balcao', label: 'Ver valores e opções' },
   },
   {
     id: 'display', name: 'Display Menu PRO', img: 'store-display',

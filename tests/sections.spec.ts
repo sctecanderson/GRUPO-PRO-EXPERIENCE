@@ -60,7 +60,7 @@ test.describe('Entrega 2: galeria, eventos, store, tabela, #SOMOSPRO, contato, f
     await expect(page.locator('[data-lightbox]')).not.toHaveAttribute('open', '');
   });
 
-  test('tabela: linha, tamanho e quantidade montam o pedido; sem preço publicado', async ({ page }) => {
+  test('tabela: linha, tamanho e quantidade montam o pedido; combo sob consulta', async ({ page }) => {
     await page.goto('/');
     await at(page, '#tabela', 0);
     await page.getByRole('tab', { name: 'Combo com Balcão' }).click();
@@ -70,6 +70,9 @@ test.describe('Entrega 2: galeria, eventos, store, tabela, #SOMOSPRO, contato, f
     expect(decodeURIComponent(href!)).toContain('Backdrop PRO + Balcão PRO 450 × 225 cm, quantidade 2');
     await expect(page.locator('.quote__price')).toHaveText('Valor sob consulta');
     await expect(page.locator('.pricing')).not.toContainText('R$');
+    // linha Backdrop PRO: preço à vista da fonte única (src/content/valores.ts)
+    await page.getByRole('tab', { name: 'Backdrop PRO' }).click();
+    await expect(page.locator('[data-row="300"] .row__price')).toHaveText('R$ 3.499,00');
   });
 
   test('contato: validação e WhatsApp; voltar ao topo; privacidade', async ({ page, context }) => {

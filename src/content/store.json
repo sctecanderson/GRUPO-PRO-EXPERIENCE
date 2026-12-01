@@ -1,10 +1,8 @@
 {
-  "_leia": "Dados comerciais da Grupo PRO Store. Preços SUSPENSOS até a confirmação dos valores corretos: todos os produtos mostram 'Sob consulta'. Para publicar: preencher cada item em prices com { \"min\": 0, \"max\": null } em reais (min = 'a partir de'; max = maior variação; null = 'Sob consulta') e trocar showPrices para true. Benefícios só aparecem com confirmed = true. Nenhum desconto da Black Week e nenhuma disponibilidade de estoque estão aqui.",
+  "_leia": "Dados comerciais da Grupo PRO Store. Backdrop PRO e Balcão PRO: preço 'a partir de' vem de src/content/valores.ts (storePrices), a mesma fonte da página /valores/. Demais produtos: preços SUSPENSOS até a confirmação dos valores corretos ('Sob consulta'). Para publicar: preencher cada item em prices com { \"min\": 0, \"max\": null } em reais (min = 'a partir de'; max = maior variação; null = 'Sob consulta') e trocar showPrices para true. Benefícios só aparecem com confirmed = true. Nenhum desconto da Black Week e nenhuma disponibilidade de estoque estão aqui.",
   "currency": "BRL",
   "showPrices": false,
   "prices": {
-    "backdrop": null,
-    "balcao": null,
     "display": null,
     "quadro-dust2": null,
     "quadro-mirage": null,

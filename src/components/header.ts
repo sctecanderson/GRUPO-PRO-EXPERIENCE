@@ -8,14 +8,19 @@ export function initHeader() {
   const menuNav = document.querySelector<HTMLElement>('[data-menu-nav]')!;
   const btn = document.querySelector<HTMLButtonElement>('[data-menu-btn]')!;
 
-  nav.innerHTML = site.nav.map((l) => `<a href="${l.href}">${l.label}</a>`).join('');
-  menuNav.innerHTML = [...site.nav, { label: 'Contato', href: '#contato' }]
+  // fora da home (página /valores/) as âncoras das seções apontam para a home
+  const onValores = document.body.dataset.page === 'valores';
+  const base = onValores ? '/' : '';
+  const links = site.nav.map((l) => ({ ...l, href: base + l.href }));
+  nav.innerHTML = links.map((l) => `<a href="${l.href}">${l.label}</a>`).join('');
+  menuNav.innerHTML = [...links, { label: 'Valores', href: onValores ? '#backdrop' : '/valores/' }, { label: 'Contato', href: '#contato' }]
     .map((l, i) => `<a href="${l.href}" style="transition-delay:${120 + i * 50}ms"><small>0${i + 1}</small>${l.label}</a>`)
     .join('');
 
   const brandItems = site.brands.map((b) => `<li style="--c:${b.color}"><b>${b.name}</b><span>${b.area}</span></li>`).join('');
   document.querySelector('[data-brands]')!.innerHTML = brandItems;
-  document.querySelector('[data-brands-inline]')!.innerHTML = site.brands
+  const inline = document.querySelector('[data-brands-inline]'); // só na home (abertura)
+  if (inline) inline.innerHTML = site.brands
     .map((b) => `<li style="--c:${b.color}">${b.name} <span>${b.area}</span></li>`)
     .join('');
   document.querySelector('[data-contact]')!.innerHTML = `

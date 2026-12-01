@@ -1,0 +1,129 @@
+/* Botões flutuantes (WhatsApp + voltar ao topo) e convite do Assistente PRO — src/components/floating.ts */
+.fab {
+  --fab-size: 56px;
+  --fab-gap: 12px;
+  --fab-edge: 24px;
+  --fab-bg: #121715;
+  --fab-text: #f4f6f5;
+  --fab-text-2: #9aa39f;
+  --fab-line: rgba(244, 246, 245, 0.12);
+  --fab-surface: #1d2421;
+  --hc-text: #ffffff;
+  position: fixed; z-index: 35; /* abaixo do menu (40), header/acessibilidade (50) e cookies (90) */
+  right: max(var(--fab-edge), env(safe-area-inset-right, 0px));
+  bottom: calc(max(var(--fab-edge), env(safe-area-inset-bottom, 0px)) + var(--fab-lift, 0px));
+  display: flex; flex-direction: column; align-items: flex-end; gap: var(--fab-gap);
+  pointer-events: none;
+  transition: bottom 260ms var(--ease-out), opacity 260ms ease;
+}
+[data-theme='light'] .fab {
+  --fab-bg: #ffffff; --fab-text: #101412; --fab-text-2: #4e5753; --fab-line: rgba(16, 20, 18, 0.12); --fab-surface: #eef1ef; --hc-text: #000000;
+}
+.fab > * { pointer-events: auto; }
+.fab.is-tucked { opacity: 0; }
+.fab.is-tucked > * { pointer-events: none; visibility: hidden; transition: visibility 0s linear 260ms; }
+/* velocímetro da pista (canto inferior direito): os botões sobem acima dele */
+body:has(.speedo.is-on) .fab { bottom: calc(max(3.2vh, env(safe-area-inset-bottom, 0px)) + 56px); }
+
+/* ---------- botões ---------- */
+.fab__btn {
+  position: relative; width: var(--fab-size); height: var(--fab-size); border-radius: 50%;
+  display: grid; place-items: center;
+  box-shadow: 0 10px 24px -10px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(0, 0, 0, 0.06);
+  transition: transform 220ms var(--ease-out), box-shadow 220ms ease, background-color 180ms ease, opacity 260ms ease, visibility 0s;
+}
+.fab__btn svg { width: 46%; height: 46%; }
+.fab__btn:hover { transform: translateY(-2px); box-shadow: 0 14px 28px -10px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(0, 0, 0, 0.06); }
+.fab__btn:active { transform: scale(0.96); }
+.fab__btn:focus-visible { outline: 2px solid var(--pro); outline-offset: 3px; border-radius: 50%; }
+
+.fab__btn--wa { background: #25d366; }
+.fab__btn--wa svg { fill: #ffffff; }
+.fab__btn--wa:hover { background: #1fbe5b; }
+.fab.is-open .fab__btn--wa { box-shadow: 0 0 0 3px var(--fab-bg), 0 0 0 5px #25d366, 0 10px 24px -10px rgba(0, 0, 0, 0.55); }
+
+.fab__btn--top { width: calc(var(--fab-size) - 8px); height: calc(var(--fab-size) - 8px); margin-right: 4px; background: var(--pro); }
+.fab__btn--top svg { fill: none; stroke: #0b0e0d; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.fab__btn--top:hover { background: #7bf0cd; }
+.fab:not(.has-top) .fab__btn--top { opacity: 0; visibility: hidden; transform: translateY(8px); pointer-events: none; transition: opacity 260ms ease, transform 260ms ease, visibility 0s linear 260ms; }
+
+/* dica (hover/foco, só com mouse ou teclado) */
+.fab__tip {
+  position: absolute; right: calc(100% + 12px); top: 50%; transform: translate(6px, -50%);
+  padding: 7px 12px; border-radius: 8px; white-space: nowrap;
+  background: var(--fab-bg); color: var(--fab-text); font-size: 0.8rem; font-weight: 600;
+  box-shadow: 0 8px 20px -10px rgba(0, 0, 0, 0.5), 0 0 0 1px var(--fab-line);
+  opacity: 0; pointer-events: none; transition: opacity 180ms ease, transform 180ms ease;
+}
+@media (hover: hover) {
+  .fab__btn:hover .fab__tip { opacity: 1; transform: translate(0, -50%); }
+}
+.fab__btn:focus-visible .fab__tip { opacity: 1; transform: translate(0, -50%); }
+.fab.is-open .fab__btn--wa .fab__tip { display: none; }
+
+/* microanimação única ao surgir o convite (sem repetição infinita; desligada com .rm) */
+@keyframes fab-nudge { 0%, 100% { transform: none; } 30% { transform: translateY(-4px) scale(1.06); } 60% { transform: translateY(0) scale(0.98); } }
+.fab.is-nudge .fab__btn--wa { animation: fab-nudge 900ms var(--ease-out) 2; }
+
+/* ---------- Assistente PRO ---------- */
+.fab__assist {
+  width: min(340px, calc(100vw - 32px)); padding: 18px; border-radius: 20px 20px 6px 20px;
+  background: var(--fab-bg); color: var(--fab-text);
+  box-shadow: 0 30px 60px -28px rgba(0, 0, 0, 0.6), 0 0 0 1px var(--fab-line);
+  display: flex; flex-direction: column; gap: 14px; transform-origin: 100% 100%;
+}
+@keyframes fab-pop { from { opacity: 0; transform: translateY(10px) scale(0.96); } }
+.fab__assist:not([hidden]) { animation: fab-pop 380ms var(--ease-out) both; }
+.fab__assist-head { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 12px; align-items: center; }
+.fab__avatar { width: 42px; height: 42px; border-radius: 50%; display: grid; place-items: center; background: rgba(92, 229, 187, 0.16); }
+.fab__avatar svg { width: 22px; height: 22px; fill: none; stroke: var(--c-accent-text, #5ce5bb); stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+[data-theme='light'] .fab__avatar svg { stroke: #0a6b4d; }
+.fab__assist-head b { display: block; font-family: var(--f-display); font-weight: 800; font-stretch: 108%; font-size: 1rem; line-height: 1.2; }
+.fab__assist-head small { display: block; font-size: 0.78rem; color: var(--fab-text-2); }
+.fab__close { width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; color: var(--fab-text-2); transition: background-color 180ms ease, color 180ms ease; }
+.fab__close svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+.fab__close:hover { background: var(--fab-line); color: var(--fab-text); }
+.fab__msg { font-size: 0.9rem; line-height: 1.5; }
+.fab__cta {
+  display: flex; align-items: center; justify-content: center; gap: 10px; height: 46px; border-radius: 999px;
+  background: #25d366; color: #0b0e0d; font-weight: 700; font-size: 0.9rem; transition: background-color 180ms ease;
+}
+.fab__cta svg { width: 20px; height: 20px; fill: currentColor; }
+.fab__cta:hover { background: #1fbe5b; }
+.a11y-contrast .fab__cta span { color: #000 !important; }
+
+/* chat no site (Kommo em modo frame): só aparece com o código de instalação preenchido */
+.fab__assist [hidden] { display: none; }
+.fab__cta--site { flex: none; background: var(--pro); color: #0b0e0d; }
+.fab__cta--site svg { fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.fab__cta--site:hover { background: #7bf0cd; }
+.a11y-contrast .fab__cta--site span { color: #000 !important; }
+.fab__note { font-size: 0.72rem; line-height: 1.45; color: var(--fab-text-2); }
+.fab__note a { color: inherit; text-decoration: underline; }
+.fab.is-chat .fab__note { display: none; } /* já lido antes do clique: o espaço vai para a conversa */
+.fab.is-chat .fab__assist { width: min(380px, calc(100vw - 32px)); }
+.fab__chat { display: flex; flex-direction: column; gap: 8px; }
+.fab__status { font-size: 0.82rem; line-height: 1.45; color: var(--fab-text-2); }
+/* altura limitada pela tela: cabeçalho, WhatsApp, aviso e os dois botões continuam visíveis */
+.fab__frame { position: relative; height: clamp(180px, calc(100vh - 370px), 440px); height: clamp(180px, calc(100dvh - 370px), 440px); overflow: auto; overscroll-behavior: contain; border-radius: 12px; }
+.fab__frame:focus-visible { outline: 2px solid var(--pro); outline-offset: 2px; }
+
+/* nunca sobre o menu completo nem sobre o painel de acessibilidade */
+body:has(.hdr.is-menu) .fab__assist,
+body:has(.a11y:not([hidden])) .fab__assist { display: none; }
+
+/* ---------- celular ---------- */
+@media (max-width: 767px) {
+  .fab { --fab-size: 50px; --fab-gap: 10px; --fab-edge: 14px; }
+  .fab__assist { width: min(300px, calc(100vw - 28px)); padding: 14px; gap: 10px; }
+  .fab__msg { font-size: 0.85rem; }
+  .fab__avatar { width: 36px; height: 36px; }
+  .fab__cta { height: 42px; }
+  .fab.is-chat .fab__assist { width: calc(100vw - 28px); }
+  .fab__frame { height: clamp(180px, calc(100dvh - 305px), 440px); }
+  /* no topo da página o header já tem o WhatsApp: o flutuante entra depois de ~400px (ou com o convite aberto),
+     sem cobrir os valores da abertura */
+  .fab:not(.has-top):not(.is-open) .fab__btn--wa { opacity: 0; visibility: hidden; transform: translateY(8px); transition: opacity 260ms ease, transform 260ms ease, visibility 0s linear 260ms; }
+  /* aviso de cookies ocupa a base da tela: os botões aguardam a escolha */
+  body:has(.consent:not([hidden])) .fab { opacity: 0; visibility: hidden; }
+}

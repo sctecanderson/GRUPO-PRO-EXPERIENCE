@@ -3,13 +3,14 @@ import store from '../content/store.json';
 import { products, categories, type CategoryId } from '../content/products';
 import { picture } from '../lib/media';
 import { waLink } from '../content/site';
+import { storePrices, backdrop as bdModels, blackout, reposicao, type Offer } from '../content/valores';
 import { gsap, reducedMotion } from '../lib/motion';
 
 /*
  * Store (vitrine) + tabela comercial.
- * Vitrine: benefícios, categorias e produtos; preços/condições só de src/content/store.json.
- * Tabela: toda informação comercial vem de src/content/pricing.json: preços só aparecem com published = true
- * e um número em prices[tamanho]. Sem preço → "Valor sob consulta" e orçamento pelo WhatsApp.
+ * Vitrine: benefícios, categorias e produtos. Preço: src/content/valores.ts (storePrices, mesma fonte da página /valores/);
+ * sem preço lá → src/content/store.json (hoje "Sob consulta").
+ * Tabela: tamanhos e textos de src/content/pricing.json; preços de src/content/valores.ts. Sem preço → "Valor sob consulta".
  */
 
 type Line = (typeof pricing.lines)[number];
@@ -27,6 +28,7 @@ const ICONS: Record<string, string> = {
 
 type Price = { min: number; max: number | null } | null;
 const priceHtml = (id: string) => {
+  if (id in storePrices) return `<p class="price"><span class="price__label">A partir de</span><b>${brl.format(storePrices[id])}</b></p>`;
   const p = (store.prices as Record<string, Price>)[id];
   if (!store.showPrices || !p) return `<p class="price price--ask"><span class="price__label">Valor</span><b>Sob consulta</b></p>`;
   const max = p.max && p.max > p.min ? `<span class="price__max">até ${brl.format(p.max)}</span>` : '';
@@ -62,7 +64,14 @@ export function initStore() {
       const swap = p.hover ? `<button type="button" class="product__swap" data-swap aria-pressed="false" aria-label="Ver outra foto de ${p.name}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h13l-3-3M20 16H7l3 3"/></svg></button>` : '';
       const cat = categories.find((c) => c.id === p.category)?.label ?? 'Sinalização';
       // linha do link secundário sempre reservada: preço e botões alinhados entre os cards
-      const more = p.anchor ? `<a class="product__link" href="${p.anchor}">${p.anchorLabel ?? 'Ver opções'}</a>` : '<span class="product__link product__link--empty" aria-hidden="true"></span>';
+      const wa = waLink(`Olá! Vim pelo site e quero um orçamento do produto ${p.name}.`);
+      // produtos com página de valores: CTA principal leva aos valores; o orçamento pelo WhatsApp continua como link
+      const cta = p.valores
+        ? `<a class="btn btn--dark product__cta" href="${p.valores.href}">${p.valores.label}</a>`
+        : `<a class="btn btn--dark product__cta" href="${wa}" data-wa-static target="_blank" rel="noopener">Solicitar orçamento</a>`;
+      const more = p.valores
+        ? `<a class="product__link" href="${wa}" data-wa-static target="_blank" rel="noopener">Solicitar orçamento</a>`
+        : p.anchor ? `<a class="product__link" href="${p.anchor}">${p.anchorLabel ?? 'Ver opções'}</a>` : '<span class="product__link product__link--empty" aria-hidden="true"></span>';
       return `<li class="product ${p.hover ? 'has-alt' : ''}" data-product data-cat="${p.category ?? ''}">
         <div class="product__media">${main}${alt}${swap}</div>
         <div class="product__body">
@@ -72,7 +81,7 @@ export function initStore() {
           <ul class="product__specs">${p.specs.map((s) => `<li>${s}</li>`).join('')}</ul>
           ${priceHtml(p.id)}
           <div class="product__actions">
-            <a class="btn btn--dark product__cta" href="${waLink(`Olá! Vim pelo site e quero um orçamento do produto ${p.name}.`)}" data-wa-static target="_blank" rel="noopener">Solicitar orçamento</a>
+            ${cta}
             ${more}
           </div>
         </div>
@@ -135,11 +144,13 @@ export function initStore() {
     .map((l, i) => `<button type="button" role="tab" class="tab" id="tab-${l.id}" aria-controls="pricing-panel" aria-selected="${i === 0}" tabindex="${i === 0 ? 0 : -1}" data-line="${l.id}">${l.label}</button>`)
     .join('');
 
-  const priceOf = (l: Line, id: string): number | null => {
-    if (!pricing.published) return null;
-    const v = (l.prices as Record<string, number | null>)[id];
-    return typeof v === 'number' ? v : null;
+  // preço à vista por linha e tamanho (fonte única: valores.ts); combo sem valor fechado → sob consulta
+  const offers: Record<string, (id: string) => Offer | undefined> = {
+    backdrop: (id) => bdModels.find((m) => m.id === id)?.offer,
+    blackout: (id) => blackout[id as keyof typeof blackout],
+    tecido: (id) => reposicao[id as keyof typeof reposicao],
   };
+  const priceOf = (l: Line, id: string): number | null => offers[l.id]?.(id)?.avista ?? null;
 
   const render = () => {
     const size = pricing.sizes.find((s) => s.id === sizeId)!;

@@ -1,24 +1,66 @@
-# Dependencias e build
+# ==========================================
+# GRUPO PRO EXPERIENCE
+# ==========================================
+
+# Dependencias
 node_modules/
+
+# Build e arquivos gerados
 dist/
+dist-ssr/
 .vite/
 .cache/
-*.tsbuildinfo
+coverage/
 
-# Resultados gerados
-tests/screens/
+# Testes e relatorios temporarios
 test-results/
 playwright-report/
+playwright/.cache/
+playwright/.auth/
+blob-report/
+
+# Variaveis de ambiente e credenciais
+.env
+.env.*
+!.env.example
+
+# Logs
 *.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
 
-# Originais arquivados separadamente
-/assets/src/
+# Arquivos locais de desenvolvimento
+.vscode/
+.idea/
+*.local
+.claude/settings.local.json
+.mcp.json
 
-# Configuracoes locais
-.env.local
-.env.*.local
-*.pem
-*.key
+# Arquivos temporarios
+*.tmp
+*.temp
+*.bak
+*.swp
+backup/
+backups/
+tmp/
+temp/
+
+# Arquivos do sistema operacional
 .DS_Store
 Thumbs.db
 desktop.ini
+
+# Pacotes compactados
+*.zip
+*.rar
+*.7z
+
+# Cloudflare local
+.wrangler/
+.dev.vars
+.dev.vars.*
+
+/docs/valores/

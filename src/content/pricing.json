@@ -1,7 +1,6 @@
 {
-  "_leia": "Tabela comercial. Para publicar valores: preencha 'price' (número, em reais) em cada modelo e troque 'published' para true. Condições de pagamento só aparecem com conditions.published = true. Nenhum valor da Black Week está aqui.",
+  "_leia": "Tabela comercial da home: tamanhos, linhas e textos. PREÇOS NÃO FICAM AQUI: a fonte única é src/content/valores.ts (mesma da página /valores/ e da Store). Linha sem preço em valores.ts mostra 'Sob consulta'. Condições de pagamento só aparecem com conditions.published = true. Nenhum valor da Black Week está aqui.",
   "currency": "BRL",
-  "published": false,
   "conditions": {
     "published": false,
     "items": []
@@ -25,8 +24,7 @@
       "title": "Backdrop PRO",
       "summary": "Estrutura pantográfica de alumínio retrátil, tecido Oxford personalizado sem emenda com velcro e bag de transporte.",
       "includes": ["Estrutura pantográfica de alumínio", "Tecido Oxford personalizado sem emenda", "Fixação por velcro", "Bag de transporte"],
-      "unit": "kit",
-      "prices": { "150": null, "225": null, "300": null, "375": null, "450": null }
+      "unit": "kit"
     },
     {
       "id": "combo",
@@ -35,8 +33,7 @@
       "summary": "Sua marca no cenário e no ponto de atendimento. 1 combo = 1 Backdrop PRO + 1 Balcão PRO.",
       "includes": ["Kit Backdrop PRO completo", "Balcão PRO: estrutura em metal dobrável", "Tampo em MDF preto", "Impressão personalizada em Oxford HD"],
       "specs": [["Balcão montado", "79 × 42 × 100 cm"], ["Balcão desmontado", "79 × 42 × 10 cm"], ["Peso do balcão", "10 kg"]],
-      "unit": "combo",
-      "prices": { "150": null, "225": null, "300": null, "375": null, "450": null }
+      "unit": "combo"
     },
     {
       "id": "blackout",
@@ -44,8 +41,7 @@
       "title": "Blackout para Backdrop PRO",
       "summary": "Opcional aplicado na parte interna do Backdrop para reduzir a passagem de luz e a transparência do tecido. Também para quem já possui o Backdrop PRO.",
       "includes": ["Aplicação interna", "Reduz passagem de luz", "Compatível com todos os tamanhos"],
-      "unit": "unidade",
-      "prices": { "150": null, "225": null, "300": null, "375": null, "450": null }
+      "unit": "unidade"
     },
     {
       "id": "tecido",
@@ -53,8 +49,7 @@
       "title": "Tecido adicional ou reposição",
       "summary": "Troque a comunicação visual e continue usando sua estrutura Backdrop PRO, sem comprar outra estrutura.",
       "includes": ["Tecido Oxford sublimado sem emenda", "Fosco antirreflexo, ideal para fotos e vídeos", "Lavável e não amassa"],
-      "unit": "tecido",
-      "prices": { "150": null, "225": null, "300": null, "375": null, "450": null }
+      "unit": "tecido"
     }
   ]
 }

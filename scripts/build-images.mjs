@@ -36,6 +36,9 @@ const jobs = [
   ...['backdrop', 'backdrop-verso', 'balcao', 'balcao-estrutura', 'display', 'display-detalhes', 'quadro-dust2', 'quadro-dust2-ambiente',
     'quadro-mirage', 'quadro-mirage-ambiente', 'rollup', 'rollup-bolsa', 'tecido', 'tecido-velcro']
     .map((n) => [`store-${n}`, `store/${n}.png`, [480, 960]]),
+  // composição do kit (PNG transparente enviado pelo cliente; margem transparente aparada) → hero da página /valores/
+  // gerado por: sharp(origem).trim() + 1,5% de respiro; larguras 800 e 1318 (resolução útil máxima)
+  ['kit-backdrop-pro', 'store/kit-backdrop-pro.webp', [800, 1318]],
   // categorias (círculos)
   ...['letras', 'quadros', 'backdrop', 'adesivos', 'banners'].map((n) => [`store-cat-${n}`, `store/cat-${n}.png`, [160, 320]]),
   // Marca

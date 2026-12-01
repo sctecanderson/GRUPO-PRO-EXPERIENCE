@@ -117,7 +117,7 @@ test.describe('Acessibilidade', () => {
     await page.waitForTimeout(800);
     await expect(page.locator('html')).toHaveClass(/\brm\b/);
     await page.locator('#store').scrollIntoViewIfNeeded();
-    await expect(page.locator('#store .price b').first()).toHaveText('Sob consulta');
+    await expect(page.locator('#store .price b').first()).toHaveText('R$ 2.399,00');
     await expect(page.locator('.station h3').first()).toBeVisible();
     expect(await page.locator('[data-stat="1"] .sr').textContent()).toContain('23.847');
     await ctx.close();
