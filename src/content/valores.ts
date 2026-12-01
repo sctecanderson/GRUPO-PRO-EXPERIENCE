@@ -98,7 +98,7 @@ export const storePrices: Record<string, number> = {
 /** Condições comerciais vigentes (somente as confirmadas pela empresa) */
 export const conditions: { title: string; text: string }[] = [
   { title: 'Duas unidades', text: '5% de desconto na compra de duas unidades. Quantidades maiores sob consulta.' },
-  { title: 'Pagamento', text: 'À vista ou no cartão em até 10x, nos valores informados em cada produto.' },
+  { title: 'Pagamento', text: 'À vista em 2 vezes (50% no pedido e 50% no despacho, mediante envio de foto após a produção) ou no cartão em até 10x, nos valores informados em cada produto.' },
   { title: 'Frete', text: 'Grátis para Sul e Sudeste nos produtos elegíveis. Demais regiões: consulte o frete para o seu CEP.' },
   { title: 'Arte', text: 'A criação da arte não está inclusa. Desenvolvemos o layout sob orçamento.' },
   { title: 'Produção', text: pricing.production },

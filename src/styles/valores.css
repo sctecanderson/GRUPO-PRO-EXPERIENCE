@@ -93,6 +93,8 @@
 .vl-lede { color: var(--v-text-2); max-width: 52ch; }
 .vl-head:not(.vl-head--tight) .vl-lede { justify-self: end; }
 .vl-foot { margin-top: 22px; font-size: 0.86rem; color: var(--v-text-2); max-width: 80ch; }
+.vl-foot + .vl-foot { margin-top: 8px; }
+.vl-foot strong { color: var(--v-text); font-weight: 700; }
 .vl-scale-note { font-size: 0.86rem; color: var(--v-text-2); margin-bottom: 16px; }
 
 /* ---------- Backdrop PRO ---------- */
@@ -155,9 +157,10 @@
 .vl-specs dd { margin: 2px 0 0; font-weight: 600; }
 .vl-balcao__offers { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
 .vl-offer { display: flex; flex-direction: column; gap: 16px; padding: 22px; border-radius: var(--v-radius); background: var(--v-bg); box-shadow: inset 0 0 0 1px var(--v-line); }
+.vl-offer .vl-badge { left: 22px; }
 .vl-offer h3 { font-size: 1.3rem; font-weight: 800; font-stretch: 108%; letter-spacing: -0.02em; }
 .vl-offer header p { font-size: 0.86rem; color: var(--v-text-2); margin-top: 4px; }
-.vl-offer--combo { box-shadow: inset 0 0 0 2px var(--destaque), 0 30px 60px -36px color-mix(in srgb, var(--destaque) 60%, transparent); }
+.vl-offer--combo { position: relative; box-shadow: inset 0 0 0 2px var(--destaque), 0 30px 60px -36px color-mix(in srgb, var(--destaque) 60%, transparent); }
 .vl-offer header .vl-save { display: inline-block; margin-top: 12px; padding: 6px 12px; border-radius: 999px; background: var(--destaque); color: var(--destaque-ink); font-size: 0.8rem; font-weight: 700; }
 
 /* ---------- diferenciais ---------- */
@@ -245,11 +248,21 @@
   --hc-text: #000000;
   padding: clamp(80px, 13vh, 150px) var(--gutter); text-align: center;
   background: radial-gradient(ellipse 60% 80% at 50% 120%, #8ff3d3, rgba(143, 243, 211, 0) 70%), var(--pro); color: #0b0e0d;
+  position: relative; overflow: hidden; isolation: isolate;
+}
+/* marca do Grupo PRO em contorno, atrás do texto (arte enviada pela empresa) */
+.vl-end::before {
+  content: ''; position: absolute; z-index: -1; left: 1%; top: 3%; height: 94%; aspect-ratio: 1428 / 2000;
+  background: url('/img/marca-contorno-1000.webp') center / contain no-repeat; pointer-events: none;
+}
+@media (max-width: 767px) {
+  .vl-end::before { left: -16%; top: 12%; height: 76%; opacity: 0.6; }
 }
 .vl-end__title { font-size: clamp(2.2rem, 4.6vw, 4.8rem); font-weight: 800; font-stretch: 112%; line-height: 0.95; letter-spacing: -0.035em; max-width: 16ch; margin: 0 auto; }
 .vl-end__lede { margin: 20px auto 0; max-width: 48ch; font-size: var(--t-lede); color: #173d31; }
 .vl-end__actions { margin-top: 36px; display: flex; justify-content: center; flex-wrap: wrap; gap: 12px; }
-.vl-end .btn--accent, [data-theme='light'] .vl-end .btn--accent { background: #0b0e0d; color: #f4f6f5; }
+/* a.btn.btn--accent: vence a regra do tema claro, que deixava o texto preto sobre o fundo preto */
+.vl-end .btn--accent, [data-theme='light'] .vl-end a.btn.btn--accent { background: #0b0e0d; color: #f4f6f5; }
 .vl-end .btn--accent:hover { background: #222826; box-shadow: none; }
 .vl-end .btn--ghost, [data-theme='light'] .vl-end .btn--ghost { color: #0b0e0d; box-shadow: inset 0 0 0 1.5px rgba(11, 14, 13, 0.55); }
 .vl-end .btn--ghost:hover { background: rgba(11, 14, 13, 0.08); box-shadow: inset 0 0 0 1.5px #0b0e0d; }

@@ -50,8 +50,17 @@ const orderLink = (order: Order, o: Offer, pay: Pay) =>
 // ---------- bloco de compra: preço à vista, forma de pagamento, total e pedido ----------
 const buys = new Map<string, { offer: Offer; order: Order }>();
 
+/** À vista = 1+1: metade no pedido e metade no despacho, mediante foto enviada após a produção */
+const avistaEmDuas = (o: Offer) => {
+  const pedido = Math.round(o.avista * 50) / 100;
+  return { pedido, despacho: Math.round((o.avista - pedido) * 100) / 100 };
+};
+
 const payOut = (o: Offer, pay: Pay) => {
-  if (pay === 'avista') return `<b>${brl(o.avista)}</b><span>Pagamento único à vista</span>`;
+  if (pay === 'avista') {
+    const { pedido, despacho } = avistaEmDuas(o);
+    return `<b>À vista em 2 vezes (1+1)</b><span>50% no pedido (${brl(pedido)}) e 50% no despacho (${brl(despacho)}), mediante envio de foto após a produção.</span>`;
+  }
   const p = o.parcelas[pay];
   const total = cardTotal(o, pay);
   if (p === null || total === null) return `<b>${pay}x no cartão</b><span>Condição confirmada pelo atendimento</span>`;
@@ -171,6 +180,7 @@ function renderBalcao() {
       ${buyBlock('bc-avulso', balcao.avulso, { intro, lines: ['Opção: venda avulsa'] })}
     </article>
     <article class="vl-offer vl-offer--combo" aria-labelledby="of-combo">
+      <p class="vl-badge">COMBO EXCLUSIVO</p>
       <header><h3 id="of-combo">Combo com Backdrop PRO</h3><p>Valor do balcão na compra junto com um Backdrop PRO.</p>
         <p class="vl-save">Economize ${brl(balcaoEconomia)} à vista</p></header>
       ${buyBlock('bc-combo', balcao.combo, { intro, lines: ['Opção: combo com Backdrop PRO (informar o modelo do Backdrop)'] })}

@@ -56,6 +56,20 @@ test('destaque: VER VALORES é o único botão do hero e a cor se repete nos des
   expect(await cor('.vl-save', 'background-color')).toBe(destaque);
 });
 
+test('fechamento: marca em contorno ao fundo e botão legível nos dois temas', async ({ page }) => {
+  await page.goto('/valores/');
+  const fim = page.locator('.vl-end');
+  expect(await fim.evaluate((el) => getComputedStyle(el, '::before').backgroundImage)).toContain('marca-contorno-1000.webp');
+  expect(await page.evaluate(() => fetch('/img/marca-contorno-1000.webp').then((r) => r.status))).toBe(200);
+  for (const tema of ['dark', 'light']) {
+    await page.evaluate((t) => { document.documentElement.dataset.theme = t; }, tema);
+    const botao = fim.locator('.btn--accent');
+    const [fundo, texto] = await botao.evaluate((el) => [getComputedStyle(el).backgroundColor, getComputedStyle(el).color]);
+    expect(texto, `texto do botão no tema ${tema}`).not.toBe(fundo);
+    expect(texto).toBe('rgb(244, 246, 245)');
+  }
+});
+
 test('valores: preços, parcelamento, totais e pedido pelo WhatsApp', async ({ page }) => {
   await page.goto('/valores/#backdrop');
   const models = page.locator('.vl-model');
@@ -73,7 +87,18 @@ test('valores: preços, parcelamento, totais e pedido pelo WhatsApp', async ({ p
   // PRO 300: à vista → mensagem igual à referência comercial
   const m300 = models.nth(2);
   await m300.locator('input[value="avista"]').check();
-  await expect(m300.locator('.vl-pay__out')).toContainText('Pagamento único à vista');
+  await expect(m300.locator('.vl-pay__out')).toContainText('À vista em 2 vezes (1+1)');
+  await expect(m300.locator('.vl-pay__out')).toContainText('50% no pedido (R$ 1.749,50) e 50% no despacho (R$ 1.749,50), mediante envio de foto após a produção');
+  await expect(m300.locator('.vl-pay__out')).not.toContainText('Pagamento único');
+  // a metade no pedido e a metade no despacho somam o valor à vista em todos os modelos
+  for (const [i, [, avista]] of BACKDROP.entries()) {
+    await models.nth(i).locator('input[value="avista"]').check();
+    // o espaço entre R$ e o número é não separável (brl): \s cobre os dois
+    const numero = (v: string) => Number(v.replace(/R\$\s*/, '').replace(/\./g, '').replace(',', '.'));
+    const valores = (await models.nth(i).locator('.vl-pay__out span').textContent())!.match(/R\$\s*[\d.]+,\d{2}/g)!.map(numero);
+    expect(valores, `PRO ${BACKDROP[i][0]}`).toHaveLength(2);
+    expect(valores[0] + valores[1], `PRO ${BACKDROP[i][0]}`).toBeCloseTo(numero(avista), 2);
+  }
   const msg = wa(await m300.locator('.vl-buy__cta').getAttribute('href'));
   expect(msg).toMatch(/^https:\/\/wa\.me\/5547992911559\?text=/);
   expect(msg).toContain('Olá! Vi o Backdrop PRO 300 no site do Grupo PRO e gostaria de fechar meu pedido.\n\nModelo: PRO 300\nMedidas: 300 × 225 cm\nPagamento: à vista\nValor: R$ 3.499,00\n\nGostaria de confirmar as condições de entrega.');
@@ -101,6 +126,16 @@ test('valores: Balcão, Blackout, reposição e condições', async ({ page }) =
   await expect(offers.nth(1).locator('.vl-price__value')).toHaveText('R$ 1.699,00');
   await expect(offers.nth(1).locator('.vl-pay__out')).toContainText('10x de R$ 209,90');
   await expect(offers.nth(1)).toContainText('Economize R$ 200,00 à vista');
+  await expect(offers.nth(1).locator('.vl-badge')).toHaveText('COMBO EXCLUSIVO');
+  await expect(offers.nth(0).locator('.vl-badge')).toHaveCount(0);
+  const kit = page.locator('#backdrop .vl-foot');
+  await expect(kit).toHaveCount(3);
+  await expect(kit.nth(0)).toContainText('tecido Oxford com impressão digital de alta definição sem emendas');
+  await expect(kit.nth(0)).toContainText('velcros costurados e acabamento em corte laser');
+  await expect(kit.nth(1)).toContainText('O acabamento lateral com tecido está incluso');
+  await expect(kit.nth(1)).toContainText('medidas finais da produção são confirmadas no atendimento após o fechamento do pedido');
+  await expect(kit.nth(2)).toHaveText('* Não incluso arte/desenvolvimento.');
+  await expect(page.locator('#backdrop')).not.toContainText('PRO 375 e do PRO 450');
   expect(wa(await offers.nth(1).locator('.vl-buy__cta').getAttribute('href'))).toContain('Opção: combo com Backdrop PRO');
 
   const bo = page.locator('[data-tiles="blackout"] .vl-tile__price');
