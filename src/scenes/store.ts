@@ -67,7 +67,7 @@ export function initStore() {
       const wa = waLink(`Olá! Vim pelo site e quero um orçamento do produto ${p.name}.`);
       // produtos com página de valores: CTA principal leva aos valores; o orçamento pelo WhatsApp continua como link
       const cta = p.valores
-        ? `<a class="btn btn--dark product__cta" href="${p.valores.href}">${p.valores.label}</a>`
+        ? `<a class="btn btn--destaque product__cta" href="${p.valores.href}">${p.valores.label}</a>`
         : `<a class="btn btn--dark product__cta" href="${wa}" data-wa-static target="_blank" rel="noopener">Solicitar orçamento</a>`;
       const more = p.valores
         ? `<a class="product__link" href="${wa}" data-wa-static target="_blank" rel="noopener">Solicitar orçamento</a>`

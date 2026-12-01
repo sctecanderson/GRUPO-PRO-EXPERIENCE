@@ -47,6 +47,17 @@ p { margin: 0; }
 .btn:focus-visible { outline-offset: 4px; }
 .btn--accent { background: var(--pro); color: var(--ink); }
 .btn--accent:hover { background: #7bf0cd; box-shadow: 0 10px 40px -12px rgba(92, 229, 187, 0.55); }
+.btn--destaque { background: var(--destaque); color: var(--destaque-ink); font-weight: 700; }
+.btn--destaque:hover { background: var(--destaque-claro); box-shadow: 0 10px 40px -12px color-mix(in srgb, var(--destaque) 70%, transparent); }
+/* pulsação do brilho externo: só a sombra de uma camada própria (texto, tamanho e anel do a11y intactos) */
+.btn--pulsa { position: relative; }
+.btn--pulsa::after { content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; }
+html:not(.rm) .btn--pulsa::after { animation: cta-pulse 3.6s var(--ease-out) 1.2s infinite; }
+html:not(.rm) .btn--pulsa:is(:hover, :focus)::after { animation: none; }
+@keyframes cta-pulse {
+  0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--destaque) 70%, transparent), 0 0 6px 0 color-mix(in srgb, var(--destaque) 65%, transparent); }
+  45%, 100% { box-shadow: 0 0 0 9px transparent, 0 0 26px 8px transparent; }
+}
 .btn--ghost { color: var(--white); box-shadow: inset 0 0 0 1px rgba(244, 246, 245, 0.28); }
 .btn--ghost:hover { box-shadow: inset 0 0 0 1px var(--white); background: rgba(244, 246, 245, 0.06); }
 

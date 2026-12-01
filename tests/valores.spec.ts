@@ -39,6 +39,23 @@ test('header: brilho do CTA pulsa, para no hover/foco e com animações desativa
   expect(await anim()).toBe('none');
 });
 
+test('destaque: VER VALORES é o único botão do hero e a cor se repete nos destaques', async ({ page }) => {
+  const cor = (seletor: string, propriedade: string) => page.locator(seletor).first().evaluate((el, p) => getComputedStyle(el).getPropertyValue(p), propriedade);
+  await page.goto('/');
+  const botoes = page.locator('.hero__ctas a');
+  await expect(botoes).toHaveCount(1);
+  await expect(botoes).toContainText('VER VALORES');
+  await expect(botoes).toHaveAttribute('href', '/valores/');
+  const destaque = await cor('.hero__cta', 'background-color');
+  expect(destaque).toBe('rgb(255, 138, 31)');
+
+  await page.goto('/valores/#backdrop');
+  expect(await cor('.vl-badge', 'background-color')).toBe(destaque);
+  expect(await cor('.vl-model.is-featured article', 'box-shadow')).toContain(destaque);
+  expect(await cor('.vl-offer--combo', 'box-shadow')).toContain(destaque);
+  expect(await cor('.vl-save', 'background-color')).toBe(destaque);
+});
+
 test('valores: preços, parcelamento, totais e pedido pelo WhatsApp', async ({ page }) => {
   await page.goto('/valores/#backdrop');
   const models = page.locator('.vl-model');

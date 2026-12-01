@@ -101,10 +101,10 @@
   position: relative; height: 100%; display: flex; flex-direction: column; gap: 14px; padding: 20px 18px;
   background: var(--v-surface); border-radius: var(--v-radius); box-shadow: inset 0 0 0 1px var(--v-line);
 }
-.vl-model.is-featured article { box-shadow: inset 0 0 0 1.5px var(--pro), 0 30px 60px -40px rgba(92, 229, 187, 0.45); }
+.vl-model.is-featured article { box-shadow: inset 0 0 0 2px var(--destaque), 0 30px 60px -36px color-mix(in srgb, var(--destaque) 60%, transparent); }
 .vl-model__head { display: flex; justify-content: space-between; align-items: center; gap: 8px; min-height: 30px; }
 .vl-model h3 { font-size: 1.45rem; font-weight: 800; font-stretch: 112%; letter-spacing: -0.02em; }
-.vl-badge { position: absolute; top: -12px; left: 18px; padding: 5px 10px; border-radius: 999px; background: var(--pro); color: #0b0e0d; font-size: 0.72rem; font-weight: 700; white-space: nowrap; }
+.vl-badge { position: absolute; top: -12px; left: 18px; padding: 5px 10px; border-radius: 999px; background: var(--destaque); color: var(--destaque-ink); font-size: 0.72rem; font-weight: 700; white-space: nowrap; }
 
 .vl-model__draw { margin: 0 -6px; }
 .vl-draw { display: block; width: 100%; height: auto; overflow: visible; }
@@ -157,8 +157,8 @@
 .vl-offer { display: flex; flex-direction: column; gap: 16px; padding: 22px; border-radius: var(--v-radius); background: var(--v-bg); box-shadow: inset 0 0 0 1px var(--v-line); }
 .vl-offer h3 { font-size: 1.3rem; font-weight: 800; font-stretch: 108%; letter-spacing: -0.02em; }
 .vl-offer header p { font-size: 0.86rem; color: var(--v-text-2); margin-top: 4px; }
-.vl-offer--combo { box-shadow: inset 0 0 0 1.5px var(--pro); }
-.vl-offer header .vl-save { display: inline-block; margin-top: 12px; padding: 6px 12px; border-radius: 999px; background: var(--pro); color: #0b0e0d; font-size: 0.8rem; font-weight: 700; }
+.vl-offer--combo { box-shadow: inset 0 0 0 2px var(--destaque), 0 30px 60px -36px color-mix(in srgb, var(--destaque) 60%, transparent); }
+.vl-offer header .vl-save { display: inline-block; margin-top: 12px; padding: 6px 12px; border-radius: 999px; background: var(--destaque); color: var(--destaque-ink); font-size: 0.8rem; font-weight: 700; }
 
 /* ---------- diferenciais ---------- */
 .vl-why__grid { display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 0.8fr) minmax(0, 1.5fr); grid-template-rows: auto auto; gap: 14px; }

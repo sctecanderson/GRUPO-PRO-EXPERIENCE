@@ -53,6 +53,7 @@
 .hero__title .line--accent { color: var(--pro); }
 .hero__lede { max-width: 44ch; font-size: var(--t-lede); color: rgba(244, 246, 245, 0.74); }
 .hero__ctas { display: flex; flex-wrap: wrap; gap: 12px; }
+.hero__ctas .hero__cta { --h: 64px; padding: 0 44px; font-size: 1.125rem; letter-spacing: 0.02em; } /* único botão do hero */
 
 /* Rodapé do hero */
 .hero__foot {

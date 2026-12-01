@@ -13,6 +13,10 @@
   --pro: #5ce5bb;
   --pro-ink: #0a2a20;
   --campaign: #facc15; /* reservado para campanhas */
+  /* destaque comercial: botão VER VALORES, "Mais procurado" e combo */
+  --destaque: #ff8a1f;
+  --destaque-claro: #ffa14a;
+  --destaque-ink: #1c0f02;
   /* fundo da galeria: grafite com luz verde da marca */
   --gallery-bg: radial-gradient(ellipse 60% 55% at 78% 42%, rgba(92, 229, 187, 0.16), rgba(92, 229, 187, 0) 70%),
     radial-gradient(ellipse 50% 40% at 10% 100%, rgba(92, 229, 187, 0.07), rgba(92, 229, 187, 0) 70%), #0d1110;

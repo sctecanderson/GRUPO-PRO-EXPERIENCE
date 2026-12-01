@@ -1,8 +1,9 @@
 # ==========================================
-# GRUPO PRO EXPERIENCE
+# GRUPO PRO — site
+# O repositório guarda só o necessário para construir, testar e publicar.
 # ==========================================
 
-# Dependencias
+# Dependências
 node_modules/
 
 # Build e arquivos gerados
@@ -11,18 +12,31 @@ dist-ssr/
 .vite/
 .cache/
 coverage/
+*.tsbuildinfo
 
-# Testes e relatorios temporarios
+# Resultados e capturas de testes (gerados a cada execução)
+tests/screens/
 test-results/
 playwright-report/
 playwright/.cache/
 playwright/.auth/
 blob-report/
 
-# Variaveis de ambiente e credenciais
+# Capturas de conferência (não são parte do site)
+/docs/valores/
+
+# Originais das imagens, arquivados fora do repositório
+/assets/src/
+
+# Variáveis de ambiente e credenciais
+# .env.development, .env.production e .env.example ficam: só têm o endereço público do site
 .env
 .env.*
+!.env.development
+!.env.production
 !.env.example
+*.pem
+*.key
 
 # Logs
 *.log
@@ -31,14 +45,14 @@ yarn-debug.log*
 yarn-error.log*
 pnpm-debug.log*
 
-# Arquivos locais de desenvolvimento
+# Ferramentas locais de desenvolvimento
 .vscode/
 .idea/
 *.local
-.claude/settings.local.json
+.claude/
 .mcp.json
 
-# Arquivos temporarios
+# Temporários e cópias
 *.tmp
 *.temp
 *.bak
@@ -48,7 +62,7 @@ backups/
 tmp/
 temp/
 
-# Arquivos do sistema operacional
+# Sistema operacional
 .DS_Store
 Thumbs.db
 desktop.ini
@@ -62,5 +76,3 @@ desktop.ini
 .wrangler/
 .dev.vars
 .dev.vars.*
-
-/docs/valores/
