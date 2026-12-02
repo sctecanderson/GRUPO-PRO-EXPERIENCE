@@ -34,7 +34,7 @@ blob-report/
 .env.*
 !.env.development
 !.env.production
-!.env.example
+.env.example
 *.pem
 *.key
 
