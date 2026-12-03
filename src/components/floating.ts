@@ -1,6 +1,7 @@
 import { waLink } from '../content/site';
 import { getLenis, reducedMotion } from '../lib/motion';
 import { kommoAvailable, startKommoChat } from './kommo';
+import { mascotHead } from '../assistente/mascote';
 import type { ChatHandle } from '../assistente/chat';
 
 /*
@@ -54,7 +55,7 @@ export function initFloating() {
   root.innerHTML = `
     <section class="fab__assist" id="assistente-pro" role="dialog" aria-modal="false" aria-labelledby="assist-title" hidden>
       <header class="fab__assist-head">
-        <span class="fab__avatar">${ICON.headset}</span>
+        <span class="fab__avatar" aria-hidden="true">${mascotHead('fab')}</span>
         <span><b id="assist-title">Assistente PRO</b><small>Atendimento comercial</small></span>
         <button type="button" class="fab__close" data-assist-close aria-label="Fechar convite do Assistente PRO">${ICON.close}</button>
       </header>

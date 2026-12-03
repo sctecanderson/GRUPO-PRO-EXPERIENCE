@@ -6,6 +6,8 @@
  * ferramentas de medição podem ler; entra na mensagem só no momento do toque. A janela é mascarada no Clarity.
  */
 import '../styles/assistente.css';
+import { mascotHead } from './mascote';
+import mascotMsg from './mascote/mascote-avatar-mensagem-estatico.svg?url';
 import { waLink } from '../content/site';
 import { picture } from '../lib/media';
 import {
@@ -22,8 +24,11 @@ const icon = (d: string) => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d
 const ICON = {
   back: icon('M19 12H5M11 6l-6 6 6 6'),
   close: icon('M7 7l10 10M17 7L7 17'),
-  headset: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 14v-2a8 8 0 0 1 16 0v2"/><rect x="3" y="13" width="4" height="6" rx="1.6"/><rect x="17" y="13" width="4" height="6" rx="1.6"/><path d="M19 19v.5a2.5 2.5 0 0 1-2.5 2.5H13"/></svg>',
 };
+/** expressões do mascote do cabeçalho (único elemento animado; estilos em mascote/mascote-avatar-estados.css) */
+type Mood = 'idle' | 'typing' | 'thinking' | 'summary' | 'responding' | 'confirm';
+/** duração em ms de cada expressão passageira; ao fim, volta ao repouso. A conversa não espera por elas. */
+const HOLD = { typing: 1600, thinking: 450, summary: 1300, responding: 900, confirm: 1500 };
 const PHOTO: Record<string, { name: string; alt: string }> = {
   backdrop: { name: 'store-backdrop', alt: 'Backdrop PRO' },
   balcao: { name: 'store-balcao', alt: 'Balcão PRO' },
@@ -50,7 +55,7 @@ export function createChat(genericWa: string, onClose: (ended: boolean) => void)
   root.setAttribute('data-clarity-mask', 'True');
   root.innerHTML = `
     <header class="pro-chat__head">
-      <span class="pro-chat__avatar">${ICON.headset}</span>
+      <span class="pro-chat__avatar" aria-hidden="true">${mascotHead('chat')}</span>
       <span><b id="pro-chat-title">Assistente PRO</b><small>Assistente virtual do Grupo PRO</small></span>
       <button type="button" class="pro-chat__icon" data-chat="close" aria-label="Fechar a janela (a conversa fica guardada nesta aba)">${ICON.close}</button>
     </header>
@@ -73,7 +78,17 @@ export function createChat(genericWa: string, onClose: (ended: boolean) => void)
   const restart = root.querySelector<HTMLButtonElement>('[data-chat="restart"]')!;
   const phone = matchMedia('(max-width: 767px)');
 
-  const bot = (html: string, cls = '') => `<div class="pro-msg pro-msg--bot ${cls}">${html}</div>`;
+  const face = root.querySelector<SVGElement>('.pro-chat__avatar .gp-bot-avatar')!;
+  let moodTimer = 0;
+  /** mostra as expressões em sequência e volta ao repouso */
+  function mood(...[next, ...rest]: Exclude<Mood, 'idle'>[]) {
+    clearTimeout(moodTimer);
+    const state: Mood = next ?? 'idle';
+    if (face.dataset.state !== state) face.dataset.state = state;
+    if (next) moodTimer = window.setTimeout(() => mood(...rest), HOLD[next]);
+  }
+
+  const bot = (html: string, cls = '') => `<div class="pro-row"><img class="pro-row__avatar" src="${mascotMsg}" alt="" width="28" height="28"><div class="pro-msg pro-msg--bot ${cls}">${html}</div></div>`;
   const user = (text: string) => `<div class="pro-msg pro-msg--user"><span class="sr">Você: </span>${esc(text)}</div>`;
 
   function stepHtml(id: StepId) {
@@ -143,6 +158,8 @@ export function createChat(genericWa: string, onClose: (ended: boolean) => void)
     history = [...history, id];
     persist();
     render();
+    if (!isOther(answers) && !nextStep(answers)) mood('summary');
+    else mood('thinking', 'responding');
   }
   /** desfaz uma resposta (a última, ou a indicada): a conversa volta a perguntar só o que ficou sem resposta */
   function undo(id: StepId | undefined = history[history.length - 1]) {
@@ -151,10 +168,12 @@ export function createChat(genericWa: string, onClose: (ended: boolean) => void)
     delete answers[id];
     persist();
     render();
+    mood('responding');
   }
   function reset() { history = []; answers = {}; store.clear(); }
 
   function close(ended: boolean) {
+    mood();
     root.hidden = true;
     document.body.classList.remove('has-pro-chat');
     onClose(ended);
@@ -162,7 +181,9 @@ export function createChat(genericWa: string, onClose: (ended: boolean) => void)
 
   // com algo digitado, a mensagem completa é montada só no toque (o href da página fica sem cidade e nome)
   root.addEventListener('click', (e) => {
-    if (!(e.target as HTMLElement).closest('[data-chat-send]') || !FREE_TEXT.some((id) => answers[id])) return;
+    if (!(e.target as HTMLElement).closest('[data-chat-send]')) return;
+    mood('confirm'); // o WhatsApp foi acionado; o site não sabe se a mensagem foi enviada
+    if (!FREE_TEXT.some((id) => answers[id])) return;
     e.preventDefault();
     window.open(sendLink(answers), '_blank', 'noopener');
   });
@@ -173,11 +194,15 @@ export function createChat(genericWa: string, onClose: (ended: boolean) => void)
     const action = el.dataset.chat;
     if (action === 'close') close(false);
     else if (action === 'back') undo();
-    else if (action === 'restart') { reset(); render(); }
+    else if (action === 'restart') { reset(); render(); mood('responding'); }
     else if (action === 'end') { reset(); render(false); close(true); }
     else if (el.dataset.edit) undo(el.dataset.edit as StepId);
     else if (el.hasAttribute('data-skip')) reply(el.closest<HTMLElement>('[data-step]')!.dataset.step as StepId, '');
     else if (el.dataset.value !== undefined) reply(el.closest<HTMLElement>('[data-step]')!.dataset.step as StepId, el.dataset.value);
+  });
+  root.addEventListener('input', (e) => {
+    if ((e.target as HTMLInputElement).value.trim()) mood('typing');
+    else mood();
   });
   root.addEventListener('submit', (e) => {
     e.preventDefault();

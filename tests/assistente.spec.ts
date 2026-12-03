@@ -372,3 +372,159 @@ test('responsivo: cabe na tela, sem rolagem lateral, controles sempre visíveis'
   await expect(page.locator('.fab')).toBeVisible();
   await expect(page.locator('[data-assist-toggle]')).toBeFocused();
 });
+
+test.describe('mascote', () => {
+  const face = (page: Page) => chat(page).locator('.pro-chat__avatar .gp-bot-avatar');
+  const mood = (page: Page, state: string) => expect(face(page)).toHaveAttribute('data-state', state);
+  const STATES = ['idle', 'typing', 'thinking', 'summary', 'responding', 'confirm'];
+  const running = (page: Page) => face(page).evaluate((svg) => document.getAnimations().filter((a) => a instanceof CSSAnimation && svg.contains((a.effect as KeyframeEffect).target)).length);
+  const shown = (page: Page) => face(page).evaluate((svg) => [...svg.querySelectorAll('.gp-expr')].filter((g) => Number(getComputedStyle(g).opacity) > 0.9).map((g) => g.classList[1].replace('gp-expr-', '')).join(','));
+
+  test('um só avatar animado no cabeçalho; nas mensagens, imagem estática de 28 px; nada no rodapé', async ({ page }) => {
+    await openChat(page);
+    await pick(page, 'produto', 'backdrop');
+    await expect(chat(page).locator('.gp-bot-avatar')).toHaveCount(1);
+    await expect(chat(page).locator('.pro-chat__avatar')).toHaveAttribute('aria-hidden', 'true');
+    expect(await chat(page).locator('.pro-chat__avatar').evaluate((el) => [(el as HTMLElement).offsetWidth, (el as HTMLElement).offsetHeight])).toEqual([40, 40]);
+    const bots = await chat(page).locator('.pro-msg--bot').count();
+    const imgs = chat(page).locator('img.pro-row__avatar');
+    await expect(imgs).toHaveCount(bots);
+    expect(await imgs.evaluateAll((list) => (list as HTMLImageElement[]).every((i) => i.offsetWidth === 28 && i.offsetHeight === 28 && i.alt === ''))).toBe(true);
+    await expect.poll(() => imgs.first().evaluate((i) => (i as HTMLImageElement).naturalWidth)).toBeGreaterThan(0);
+    const source = await (await page.request.get((await imgs.first().getAttribute('src'))!.startsWith('data:') ? '/' : (await imgs.first().getAttribute('src'))!)).text();
+    expect(source).not.toMatch(/<animate|@keyframes|<script/);
+    await expect(chat(page).locator('.pro-chat__foot').locator('img, svg')).toHaveCount(0);
+    // o estilo genérico dos ícones da janela não alcança o mascote
+    expect(await face(page).evaluate((svg) => getComputedStyle(svg).stroke)).toBe('none');
+    expect(await chat(page).locator('[data-chat="back"] svg').evaluate((s) => getComputedStyle(s).width)).toBe('15px');
+  });
+
+  test('as expressões seguem a conversa, sem atrasar as perguntas; confirmação só no acionamento do resumo', async ({ page }) => {
+    await page.clock.install();
+    await openChat(page);
+    await mood(page, 'idle');
+    await pick(page, 'produto', 'balcao');
+    await expect(step(page, 'opcao')).toBeVisible(); // a próxima pergunta não espera a animação
+    await mood(page, 'thinking');
+    await page.clock.runFor(460);
+    await mood(page, 'responding');
+    await page.clock.runFor(920);
+    await mood(page, 'idle');
+    await pick(page, 'opcao', 'avulso');
+    for (const [id, v] of [['quantidade', '1'], ['arte', 'ns'], ['quando', 'ns'], ['pagamento', 'avista']]) await pick(page, id, v);
+    await page.clock.runFor(2000);
+    await step(page, 'cidade').locator('input').fill('Itajaí');
+    await mood(page, 'typing');
+    await page.clock.runFor(1620);
+    await mood(page, 'idle');
+    await step(page, 'cidade').locator('input').fill('');
+    await mood(page, 'idle');
+    await fill(page, 'cidade', 'Itajaí SC');
+    await mood(page, 'thinking');
+    await page.clock.runFor(2000);
+    await skip(page, 'nome');
+    await expect(chat(page).locator('[data-chat-send]')).toBeVisible();
+    await mood(page, 'summary');
+    await page.clock.runFor(1320);
+    await mood(page, 'idle');
+    await chat(page).locator('[data-chat-direct]').evaluate((a) => { a.addEventListener('click', (e) => e.preventDefault(), { once: true }); (a as HTMLElement).click(); });
+    await mood(page, 'idle'); // o contato direto não é confirmação do resumo
+    expect(await sendText(page)).toContain('Itajaí SC');
+    await mood(page, 'confirm');
+    await expect(chat(page)).not.toContainText(/enviad[ao] com sucesso|mensagem enviada/i);
+    await page.clock.runFor(1520);
+    await mood(page, 'idle');
+    await chat(page).locator('[data-chat="back"]').click();
+    await mood(page, 'responding');
+    await chat(page).locator('[data-chat="restart"]').click();
+    await mood(page, 'responding');
+    await pick(page, 'produto', 'balcao');
+    await chat(page).locator('[data-chat="close"]').click();
+    await mood(page, 'idle');
+  });
+
+  test('seis expressões, de 24 a 80 px', async ({ page }) => {
+    await openChat(page);
+    for (const state of STATES) {
+      await face(page).evaluate((svg, s) => { (svg as SVGElement).dataset.state = s; }, state);
+      await expect.poll(() => shown(page), { message: state }).toBe(state);
+    }
+    for (const size of [24, 32, 40, 56, 80]) {
+      const box = await face(page).evaluate((svg, px) => { const host = svg.parentElement!; host.style.width = host.style.height = `${px}px`; return [(svg as SVGElement).clientWidth || svg.getBoundingClientRect().width, svg.getBoundingClientRect().height, document.documentElement.scrollWidth - innerWidth]; }, size);
+      expect(box[2], `${size}px`).toBeLessThanOrEqual(0);
+      expect(Math.abs(box[1] - (size - 4)), `${size}px`).toBeLessThan(2.5); // 2 px de respiro; a inclinação das expressões não conta
+    }
+  });
+
+  for (const mode of ['prefers-reduced-motion', 'modo sem animação do site'] as const) {
+    test(`movimento reduzido (${mode}): as expressões trocam sem animar`, async ({ page }) => {
+      if (mode === 'prefers-reduced-motion') await page.emulateMedia({ reducedMotion: 'reduce' });
+      await openChat(page);
+      if (mode !== 'prefers-reduced-motion') await page.evaluate(() => document.documentElement.classList.add('rm'));
+      for (const state of STATES) {
+        await face(page).evaluate((svg, s) => { (svg as SVGElement).dataset.state = s; }, state);
+        await expect.poll(() => shown(page), { message: state }).toBe(state);
+        expect(await running(page), state).toBe(0);
+      }
+    });
+  }
+
+  test('com movimento normal o repouso anima e a janela fechada não anima nada', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
+    await openChat(page);
+    await expect.poll(() => running(page)).toBeGreaterThan(0);
+    await chat(page).locator('[data-chat="close"]').click();
+    await expect.poll(() => running(page)).toBe(0);
+  });
+});
+
+test.describe('mascote no convite', () => {
+  const invite = (page: Page) => page.locator('#assistente-pro');
+  const bot = (page: Page) => invite(page).locator('.fab__avatar .gp-bot-avatar');
+  const running = (page: Page) => bot(page).evaluate((svg) => document.getAnimations().filter((a) => a instanceof CSSAnimation && svg.contains((a.effect as KeyframeEffect).target)).map((a) => (a as CSSAnimation).animationName));
+  /** cada cópia do desenho só usa os próprios identificadores */
+  const ownIds = (page: Page) => page.evaluate(() => {
+    const ids = [...document.querySelectorAll('[id]')].map((e) => e.id);
+    const own = [...document.querySelectorAll('.gp-bot-avatar')].every((svg) => [...svg.outerHTML.matchAll(/url\(#([^)]+)\)/g)].every((m) => svg.querySelector(`#${m[1]}`)));
+    return { own, repeated: ids.filter((id, i) => ids.indexOf(id) !== i) };
+  });
+
+  test('o convite traz o mascote em repouso; textos, botões e ícone do WhatsApp continuam', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
+    await page.goto('/valores/');
+    await openInvite(page);
+    await expect(bot(page)).toHaveAttribute('data-state', 'idle');
+    await expect(invite(page).locator('.fab__avatar')).toHaveAttribute('aria-hidden', 'true');
+    await expect(invite(page).locator('#assist-title')).toHaveText('Assistente PRO');
+    await expect(invite(page).locator('.fab__assist-head small')).toHaveText('Atendimento comercial');
+    await expect(page.locator('[data-assist-start]')).toHaveText('Iniciar conversa');
+    await expect(invite(page).locator('a[data-wa-static]')).toHaveText('Conversar pelo WhatsApp');
+    expect(await invite(page).locator('a[data-wa-static] svg path').getAttribute('d')).toMatch(/^M12 2\.2a9\.7/);
+    const size = await invite(page).locator('.fab__avatar').evaluate((el) => [(el as HTMLElement).offsetWidth, el.querySelector('svg')!.clientWidth || (el as HTMLElement).clientWidth - 4]);
+    expect(size[0]).toBeGreaterThanOrEqual(36);
+    expect(size[0]).toBeLessThanOrEqual(42);
+    expect(await bot(page).evaluate((svg) => getComputedStyle(svg).stroke)).toBe('none');
+    await expect.poll(async () => (await running(page)).sort()).toEqual(expect.arrayContaining(['gp-idle-micro', 'gp-natural-blink']));
+    expect((await running(page)).filter((n) => !/idle|blink|calm/.test(n))).toEqual([]);
+
+    await page.locator('[data-assist-start]').click();
+    await expect(chat(page)).toBeVisible();
+    await expect(invite(page)).toBeHidden();
+    await expect.poll(() => running(page)).toEqual([]);
+    expect(await ownIds(page)).toEqual({ own: true, repeated: [] });
+    await pick(page, 'produto', 'backdrop');
+    await expect(bot(page)).toHaveAttribute('data-state', 'idle'); // as expressões da conversa não passam para o convite
+    await chat(page).locator('[data-chat="close"]').click();
+    await openInvite(page);
+    await expect(bot(page)).toHaveAttribute('data-state', 'idle');
+    await expect(page.locator('[data-assist-start]')).toHaveText('Continuar a conversa');
+  });
+
+  test('com movimento reduzido o mascote do convite fica parado', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto('/');
+    await openInvite(page);
+    await expect(bot(page)).toBeVisible();
+    expect(await running(page)).toEqual([]);
+  });
+});
