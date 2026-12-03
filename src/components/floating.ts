@@ -1,6 +1,7 @@
 import { waLink } from '../content/site';
 import { getLenis, reducedMotion } from '../lib/motion';
 import { kommoAvailable, startKommoChat } from './kommo';
+import type { ChatHandle } from '../assistente/chat';
 
 /*
  * Botões flutuantes (canto inferior direito), iguais em todas as páginas que chamam initFloating():
@@ -8,6 +9,8 @@ import { kommoAvailable, startKommoChat } from './kommo';
  *   2. Voltar ao topo: aparece após ~400px; Lenis quando ativo, rolagem imediata com animações desativadas.
  * Assistente PRO: convite visual sem IA, sem backend. Aparece sozinho uma vez por sessão (~12 s), nunca reabre
  * sozinho depois de fechado, não aparece sobre menu/painel de acessibilidade/aviso de cookies.
+ * Conversa guiada (src/assistente/): abre somente no clique em "Iniciar conversa"; o código dela
+ * só é baixado nesse momento.
  * Chat no site (components/kommo.ts): só existe com o código do Kommo preenchido; carrega apenas no clique em
  * "Conversar aqui no site". Sem o código, o convite continua somente com o WhatsApp.
  * Conversão: o link do convite usa data-wa-static → mesmo evento de lib/analytics.ts (só com consentimento).
@@ -35,6 +38,9 @@ const ICON = {
   close: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17"/></svg>',
 };
 
+/** há escolhas guardadas nesta aba (src/assistente/chat.ts) */
+const hasConversation = () => { try { return sessionStorage.getItem('gp-assist-chat') !== null; } catch { return false; } };
+
 const session = {
   get: () => { try { return sessionStorage.getItem(SESSION_KEY); } catch { return null; } },
   set: (v: string) => { try { sessionStorage.setItem(SESSION_KEY, v); } catch { /* navegação privada */ } },
@@ -53,6 +59,7 @@ export function initFloating() {
         <button type="button" class="fab__close" data-assist-close aria-label="Fechar convite do Assistente PRO">${ICON.close}</button>
       </header>
       <p class="fab__msg">${copy.text}</p>
+      <button type="button" class="fab__start" data-assist-start>${ICON.headset}<span>${hasConversation() ? 'Continuar a conversa' : 'Iniciar conversa'}</span></button>
       ${kommoAvailable ? `<button type="button" class="fab__cta fab__cta--site" data-assist-chat>${ICON.headset}<span>Conversar aqui no site</span></button>
       <div class="fab__chat" hidden>
         <p class="fab__status" role="status">Carregando o atendimento…</p>
@@ -78,7 +85,7 @@ export function initFloating() {
     assist.hidden = !v;
     toggle.setAttribute('aria-expanded', String(v));
     root.classList.toggle('is-open', v);
-    if (v && focus) assist.querySelector<HTMLElement>(root.classList.contains('is-chat') ? '.fab__frame' : '.fab__cta')!.focus({ preventScroll: true });
+    if (v && focus) assist.querySelector<HTMLElement>(root.classList.contains('is-chat') ? '.fab__frame' : '.fab__start')!.focus({ preventScroll: true });
     update();
   };
   const close = () => { setOpen(false); session.set('closed'); };
@@ -90,6 +97,27 @@ export function initFloating() {
   });
   root.querySelector('[data-assist-close]')!.addEventListener('click', () => { close(); toggle.focus(); });
   assist.addEventListener('keydown', (e) => { if (e.key === 'Escape') { close(); toggle.focus(); } });
+
+  // ---- conversa guiada do Assistente PRO (nunca abre sozinha)
+  const start = root.querySelector<HTMLButtonElement>('[data-assist-start]')!;
+  const startLabel = start.querySelector('span')!;
+  let chat: Promise<ChatHandle> | null = null;
+  start.addEventListener('click', async () => {
+    chat ??= import('../assistente/chat').then((m) => m.createChat(copy.wa, (ended) => {
+      startLabel.textContent = !ended && hasConversation() ? 'Continuar a conversa' : 'Iniciar conversa';
+      setOpen(false);
+      toggle.focus();
+    }));
+    try {
+      const handle = await chat;
+      session.set('closed'); // o convite automático não volta a aparecer
+      setOpen(false);
+      handle.open();
+    } catch {
+      chat = null; // falha ao baixar: o WhatsApp do convite continua disponível
+      startLabel.textContent = 'Não abriu. Toque para tentar de novo';
+    }
+  });
 
   // ---- chat no site (o Kommo só é carregado a partir deste clique)
   const siteBtn = root.querySelector<HTMLButtonElement>('[data-assist-chat]');
