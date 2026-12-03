@@ -348,22 +348,36 @@ test.describe('referência nos links do site', () => {
     }
   });
 
-  test('loja: produtos, categorias sob encomenda e sob medida levam P estável', async ({ page }) => {
+  test('loja: produtos, categorias sob encomenda e sob medida levam mensagem padronizada e P estável', async ({ page }) => {
     await page.goto(UTM);
     const store = page.locator('#store');
     const all = await hrefs(page, '#store a[href^="https://wa.me/"]');
-    expect(all.length).toBeGreaterThan(5);
-    const produtos = new Set<string>();
+    expect(all).toHaveLength(10);
+    const esperado: Record<string, string> = {
+      'cat-letras': 'Olá! Vim pelo site do Grupo PRO e gostaria de solicitar um orçamento para Letras em PVC.',
+      'cat-adesivos': 'Olá! Vim pelo site do Grupo PRO e gostaria de solicitar um orçamento para Adesivos personalizados.',
+      backdrop: 'Olá! Vim pelo site do Grupo PRO e gostaria de solicitar um orçamento para o Backdrop PRO.',
+      balcao: 'Olá! Vim pelo site do Grupo PRO e gostaria de solicitar um orçamento para o Balcão PRO.',
+      display: 'Olá! Vim pelo site do Grupo PRO e gostaria de solicitar um orçamento para o Display Menu PRO.',
+      'quadro-dust2': 'Olá! Vim pelo site do Grupo PRO e gostaria de solicitar um orçamento para o Quadro Decorativo Dust II.',
+      'quadro-mirage': 'Olá! Vim pelo site do Grupo PRO e gostaria de solicitar um orçamento para o Quadro Decorativo Mirage.',
+      rollup: 'Olá! Vim pelo site do Grupo PRO e gostaria de solicitar um orçamento para o Roll-up PRO.',
+      tecido: 'Olá! Vim pelo site do Grupo PRO e gostaria de solicitar um orçamento para o Tecido Oxford personalizado.',
+      'sob-medida': 'Olá! Vim pelo site do Grupo PRO e gostaria de solicitar um orçamento para um produto sob medida.',
+    };
+    const vistos: Record<string, string> = {};
     for (const h of all) {
-      const { msg, ref } = split(textOf(h));
+      const full = textOf(h);
+      const { msg, ref } = split(full);
       expect(ref).toMatch(REF_RE);
-      expect(msg.startsWith('Olá! Vim pelo site')).toBe(true);
-      produtos.add(ref.match(/\|P=(.*)$/)![1]);
+      expect(full).toBe(`${msg}\n\n${ref}`);
+      const p = ref.match(/\|P=(.*)$/)![1];
+      expect(p).not.toBe('');
+      expect(ref).toBe(`Ref: gp1|L=paid,google,cpc,backdrop-pro,anuncio-a|F=paid|P=${p}`);
+      vistos[p] = msg;
     }
-    expect(produtos.has('')).toBe(false);
-    expect(produtos.has('sob-medida')).toBe(true);
-    expect(produtos.has('backdrop')).toBe(true); // card do Backdrop PRO
-    expect(await store.locator('[data-product]').count()).toBeGreaterThan(0);
+    expect(vistos).toEqual(esperado);
+    expect(await store.locator('[data-product]').count()).toBe(7);
   });
 
   test('cotador: tamanho padrão (300) gera P e mensagem corretos', async ({ page }) => {

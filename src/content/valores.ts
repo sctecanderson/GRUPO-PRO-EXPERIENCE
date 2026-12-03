@@ -6,10 +6,10 @@
  * - `avista`: valor à vista em reais.
  * - `parcelas[n]`: valor de CADA parcela no cartão em n vezes. `null` = condição ainda não informada pela empresa:
  *   a página mostra "condição confirmada pelo atendimento" e nunca calcula juros por conta própria.
- * - Total no cartão = n × parcela (arredondado em centavos).
- * Valores das referências comerciais informadas pelo cliente em 01/12/2026.
+ * - `totais[n]`: total oficial da compra naquela condição (quando a parcela é arredondada em centavos, preserva o total exato da tabela).
+ * Valores das referências comerciais informadas pelo cliente em 01/12/2026 e tabela de parcelamento (3x, 6x, 10x) dos Backdrops em 03/12/2026.
+ * PENDENTE: referência comercial de 3x e 6x do Balcão.
  * Medidas com laterais informadas em 01/12/2026: PRO 375 = 445 cm e PRO 450 = 520 cm.
- * PENDENTE: valores oficiais de 3x e 6x.
  */
 import pricing from './pricing.json' with { type: 'json' };
 
@@ -19,11 +19,14 @@ export type Installment = (typeof INSTALLMENTS)[number];
 export interface Offer {
   avista: number;
   parcelas: Record<Installment, number | null>;
+  totais?: Partial<Record<Installment, number>>;
 }
 
-const offer = (avista: number, p10: number, p3: number | null = null, p6: number | null = null): Offer => ({
+type Plan = [parcela: number, total: number];
+const offer = (avista: number, p10: number, p3: Plan | null = null, p6: Plan | null = null): Offer => ({
   avista,
-  parcelas: { 3: p3, 6: p6, 10: p10 },
+  parcelas: { 3: p3?.[0] ?? null, 6: p6?.[0] ?? null, 10: p10 },
+  totais: { ...(p3 ? { 3: p3[1] } : {}), ...(p6 ? { 6: p6[1] } : {}) },
 });
 
 type SizeId = '150' | '225' | '300' | '375' | '450';
@@ -46,11 +49,11 @@ const model = (id: SizeId, sidesWidth: number | null, o: Offer, featured?: strin
 });
 
 export const backdrop: BackdropModel[] = [
-  model('150', 220, offer(2399, 289.9)),
-  model('225', 296, offer(2999, 369.9)),
-  model('300', 370, offer(3499, 399.9), 'Mais procurado'),
-  model('375', 445, offer(4299, 489.9)),
-  model('450', 520, offer(4799, 539.9)),
+  model('150', 220, offer(2399, 289.9, [866.33, 2599], [449.83, 2699])),
+  model('225', 296, offer(2999, 369.9, [1066.33, 3199], [549.83, 3299])),
+  model('300', 370, offer(3499, 399.9, [1233, 3699], [633.17, 3799]), 'Mais procurado'),
+  model('375', 445, offer(4299, 489.9, [1499.67, 4499], [783.17, 4699])),
+  model('450', 520, offer(4799, 539.9, [1666.33, 4999], [866.5, 5199])),
 ];
 
 export const balcao = {
@@ -114,5 +117,6 @@ export const brl = (v: number) => fmt.format(v);
 export const brlText = (v: number) => fmt.format(v).replace(/ /g, ' ');
 export const cardTotal = (o: Offer, n: Installment): number | null => {
   const p = o.parcelas[n];
-  return p === null ? null : Math.round(p * n * 100) / 100;
+  if (p === null) return null;
+  return o.totais?.[n] ?? Math.round(p * n * 100) / 100;
 };

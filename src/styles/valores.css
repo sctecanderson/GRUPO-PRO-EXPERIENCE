@@ -136,12 +136,14 @@
 .vl-seg label:hover span { color: var(--v-text); }
 .vl-seg input:checked + span { background: var(--v-text); color: var(--v-bg); }
 .vl-seg input:focus-visible + span { outline: 2px solid var(--pro); outline-offset: 2px; }
-.vl-pay__out { min-height: 2.9em; display: flex; flex-direction: column; font-variant-numeric: tabular-nums; }
-.vl-pay__out b { font-size: 1rem; font-weight: 700; }
+.vl-pay__out { min-height: 4.3em; display: flex; flex-direction: column; gap: 2px; font-variant-numeric: tabular-nums; }
+.vl-pay__out b { font-size: 0.88rem; font-weight: 700; color: var(--v-accent-text); }
 .vl-pay__out span { font-size: 0.82rem; color: var(--v-text-2); }
+.vl-pay__out .vl-pay__inst { font-size: 0.98rem; font-weight: 700; color: var(--v-text); }
 @keyframes vl-swap { from { opacity: 0; transform: translateY(6px); } }
 .vl-pay__out.is-new > * { animation: vl-swap 320ms var(--ease-out) both; }
 .vl-pay__out.is-new span { animation-delay: 50ms; }
+.vl-pay__out.is-new .vl-pay__total { animation-delay: 90ms; }
 .vl-buy__cta { width: 100%; --h: 46px; font-size: 0.9rem; }
 
 /* ---------- Balcão PRO ---------- */

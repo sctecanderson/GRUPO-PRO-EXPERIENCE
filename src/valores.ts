@@ -65,7 +65,7 @@ const payOut = (o: Offer, pay: Pay) => {
   const p = o.parcelas[pay];
   const total = cardTotal(o, pay);
   if (p === null || total === null) return `<b>${pay}x no cartão</b><span>Condição confirmada pelo atendimento</span>`;
-  return `<b>${pay}x de ${brl(p)}</b><span>Total no cartão ${brl(total)}</span>`;
+  return `<b>${pay}x no cartão</b><span class="vl-pay__inst">${brl(p)} por parcela</span><span class="vl-pay__total">Total: ${brl(total)}</span>`;
 };
 
 function buyBlock(key: string, offer: Offer, order: Order, cta = 'Pedir pelo WhatsApp', initial: Pay = 10) {
