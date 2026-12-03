@@ -50,11 +50,6 @@ export const services: Service[] = [
     text: 'Backdrop PRO, balcões, roll-ups e tecidos personalizados para eventos e ativações.',
     img: 'work-ademicon', widths: [480, 900],
   },
-  {
-    title: 'Marketing de performance',
-    text: 'Anúncios online para comércio local e lojas virtuais, com estratégias 100% personalizadas.',
-    brand: { name: 'ProAds Time', color: '#55E49A' },
-  },
 ];
 
 export const arrival = {

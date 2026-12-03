@@ -223,21 +223,17 @@ Em vez de uma sequência de blocos, o site conta uma história. A rolagem conduz
 
 <br>
 
-## Três frentes, um Grupo PRO
+## Duas frentes, um Grupo PRO
 
 <table>
   <tr>
-    <td width="33%" align="center">
+    <td width="50%" align="center">
       <h3>ProPrint</h3>
       <img src="https://img.shields.io/badge/Impress%C3%A3o_digital-FF7B32?style=for-the-badge" alt="Impressão digital">
     </td>
-    <td width="33%" align="center">
+    <td width="50%" align="center">
       <h3>ProView</h3>
       <img src="https://img.shields.io/badge/Fachadas_e_letreiros-FF5954?style=for-the-badge" alt="Fachadas e letreiros">
-    </td>
-    <td width="34%" align="center">
-      <h3>ProAds Time</h3>
-      <img src="https://img.shields.io/badge/Marketing_de_performance-55E49A?style=for-the-badge" alt="Marketing de performance">
     </td>
   </tr>
 </table>

@@ -140,19 +140,19 @@ test('valores: Balcão, Blackout, reposição e condições', async ({ page }) =
   const balcaoCases = [
     {
       idx: 0, avista: 'R$ 1.899,00', metade: 'R$ 949,50', opcao: 'Opção: venda avulsa',
-      plans: [[10, 'R$ 229,90', 'R$ 2.299,00']] as const,
+      plans: [[3, 'R$ 683,00', 'R$ 2.049,00'], [6, 'R$ 366,50', 'R$ 2.199,00'], [10, 'R$ 229,90', 'R$ 2.299,00']] as const,
     },
     {
       idx: 1, avista: 'R$ 1.699,00', metade: 'R$ 849,50', opcao: 'Opção: combo com Backdrop PRO',
-      plans: [[10, 'R$ 209,90', 'R$ 2.099,00']] as const,
+      plans: [[3, 'R$ 599,67', 'R$ 1.799,00'], [6, 'R$ 316,50', 'R$ 1.899,00'], [10, 'R$ 209,90', 'R$ 2.099,00']] as const,
     },
   ];
   for (const bc of balcaoCases) {
     const card = offers.nth(bc.idx);
     await expect(card.locator('.vl-price__value')).toHaveText(bc.avista);
     await expect(card.locator('.vl-pay__out')).toContainText('10x no cartão');
-    await expect(card.locator('.vl-pay__out')).toContainText(`${bc.plans[0][1]} por parcela`);
-    await expect(card.locator('.vl-pay__out')).toContainText(`Total: ${bc.plans[0][2]}`);
+    await expect(card.locator('.vl-pay__out')).toContainText(`${bc.plans[2][1]} por parcela`);
+    await expect(card.locator('.vl-pay__out')).toContainText(`Total: ${bc.plans[2][2]}`);
 
     await card.locator('input[value="avista"]').check();
     await expect(card.locator('.vl-pay__out')).toContainText('À vista em 2 vezes (1+1)');
@@ -160,12 +160,6 @@ test('valores: Balcão, Blackout, reposição e condições', async ({ page }) =
     const waAvista = wa(await card.locator('.vl-buy__cta').getAttribute('href'));
     expect(waAvista).toContain(bc.opcao);
     expect(waAvista).toContain(`Pagamento: à vista\nValor: ${bc.avista}`);
-
-    for (const n of [3, 6]) { // sem referência comercial: nada é calculado
-      await card.locator(`input[value="${n}"]`).check();
-      await expect(card.locator('.vl-pay__out')).toContainText('Condição confirmada pelo atendimento');
-      expect(wa(await card.locator('.vl-buy__cta').getAttribute('href'))).toContain(`Pagamento: cartão em ${n}x (condição a confirmar)`);
-    }
 
     for (const [n, parcela, total] of bc.plans) {
       await card.locator(`input[value="${n}"]`).check();
@@ -227,18 +221,27 @@ test('valores: tema claro, alto contraste e sem erros', async ({ page }) => {
   expect(errors).toEqual([]);
 });
 
-test('institucional: ProAds Time e Marketing de performance continuam na oferta', async ({ page }) => {
+test('institucional: sem referências públicas ao ProAds ou Marketing de performance (home, /valores/ e 404)', async ({ page }) => {
+  const proibido = /proads|pro ads|time de marketing|marketing de performance/i;
+  for (const path of ['/', '/valores/', '/404.html']) {
+    await page.goto(path);
+    const html = await page.evaluate(() => document.documentElement.innerHTML);
+    expect(html, path).not.toMatch(proibido);
+  }
   await page.goto('/');
-  for (const sel of ['[data-brands] li', '[data-fronts] li', '[data-brands-inline] li']) await expect(page.locator(sel), sel).toHaveCount(3);
-  await expect(page.locator('[data-brands]')).toContainText('ProAds Time');
-  await expect(page.locator('[data-fronts]')).toContainText('ProAds Time');
-  await expect(page.locator('[data-ftr-brands]')).toContainText('ProAds Time');
-  await expect(page.locator('[data-ftr-services] li')).toHaveCount(8);
-  await expect(page.locator('[data-ftr-services]')).toContainText('Marketing de performance');
-  await expect(page.locator('[data-station]', { hasText: 'Marketing de performance' })).toContainText('Anúncios online para comércio local e lojas virtuais');
-  await expect(page.locator('.ftr__brand p')).toContainText('marketing de performance');
-  await page.goto('/valores/');
-  await expect(page.locator('[data-brands]')).toContainText('ProAds Time');
+  await expect(page.locator('[data-brands] li')).toHaveCount(2);
+  await expect(page.locator('[data-fronts] li')).toHaveCount(2);
+  await expect(page.locator('[data-brands-inline] li')).toHaveCount(2);
+  await expect(page.locator('[data-ftr-services] li')).toHaveCount(7);
+});
+
+test('valores: tablet (768x1024) sem overflow horizontal e 5 cards visíveis', async ({ page }, info) => {
+  test.skip(info.project.name !== 'desktop', 'viewport fixo de tablet');
+  await page.setViewportSize({ width: 768, height: 1024 });
+  await page.goto('/valores/#backdrop');
+  await expect(page.locator('.vl-model')).toHaveCount(5);
+  const overflow = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
+  expect(overflow).toBeLessThanOrEqual(0);
 });
 
 // Tabela comercial oficial dos Backdrops (03/12/2026); o PRO 450 usa a coluna "PRO 400" da imagem
@@ -269,13 +272,4 @@ test('tabela oficial: tela e mensagem completa do WhatsApp em cada modalidade', 
     expect(await texto()).toContain('À vista em 2 vezes (1+1)');
     expect(await mensagem()).toBe(completa('Pagamento: à vista', `Valor: R$ ${avista}`));
   }
-});
-
-test('valores: tablet (768x1024) sem overflow horizontal e 5 cards visíveis', async ({ page }, info) => {
-  test.skip(info.project.name !== 'desktop', 'viewport fixo de tablet');
-  await page.setViewportSize({ width: 768, height: 1024 });
-  await page.goto('/valores/#backdrop');
-  await expect(page.locator('.vl-model')).toHaveCount(5);
-  const overflow = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
-  expect(overflow).toBeLessThanOrEqual(0);
 });

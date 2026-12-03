@@ -7,8 +7,7 @@
  * - `parcelas[n]`: valor de CADA parcela no cartão em n vezes. `null` = condição ainda não informada pela empresa:
  *   a página mostra "condição confirmada pelo atendimento" e nunca calcula juros por conta própria.
  * - `totais[n]`: total oficial da compra naquela condição (quando a parcela é arredondada em centavos, preserva o total exato da tabela).
- * Valores das referências comerciais informadas pelo cliente em 01/12/2026 e tabela de parcelamento (3x, 6x, 10x) dos Backdrops em 03/12/2026.
- * PENDENTE: referência comercial de 3x e 6x do Balcão.
+ * Valores das referências comerciais informadas pelo cliente em 01/12/2026 e tabela comercial de parcelamento (3x, 6x, 10x) em 03/12/2026.
  * Medidas com laterais informadas em 01/12/2026: PRO 375 = 445 cm e PRO 450 = 520 cm.
  */
 import pricing from './pricing.json' with { type: 'json' };
@@ -57,8 +56,8 @@ export const backdrop: BackdropModel[] = [
 ];
 
 export const balcao = {
-  avulso: offer(1899, 229.9),
-  combo: offer(1699, 209.9),
+  avulso: offer(1899, 229.9, [683, 2049], [366.5, 2199]),
+  combo: offer(1699, 209.9, [599.67, 1799], [316.5, 1899]),
 };
 /** economia à vista do Balcão PRO comprado junto com um Backdrop PRO */
 export const balcaoEconomia = balcao.avulso.avista - balcao.combo.avista;

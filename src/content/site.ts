@@ -18,7 +18,6 @@ export const site = {
   brands: [
     { name: 'ProPrint', area: 'Impressão digital', color: '#FF7B32' },
     { name: 'ProView', area: 'Fachadas e letreiros', color: '#FF5954' },
-    { name: 'ProAds Time', area: 'Marketing de performance', color: '#55E49A' },
   ],
   nav: [
     { label: 'Serviços', href: '#servicos' },
