@@ -1,0 +1,61 @@
+{
+  "0": {
+    "question": [
+      {
+        "handler": "validations",
+        "params": {
+          "logic": "and",
+          "conditions": [
+            { "client_value": "{{message_text}}", "type": "regex", "condition_value": "/Ref: gp1\\|L=/", "operation": "contains" }
+          ],
+          "result": [ { "handler": "goto", "params": { "type": "question", "step": 1 } } ]
+        }
+      }
+    ]
+  },
+  "1": {
+    "question": [
+      { "handler": "action", "params": { "name": "set_custom_fields", "params": { "type": 2, "custom_fields_id": 900005, "value": "{{regexp./Ref: gp1\\|L=([a-z0-9._,-]*\\|F=[a-z]*\\|P=[a-z0-9._-]*)/}}" } } },
+      {
+        "handler": "validations",
+        "params": {
+          "logic": "and",
+          "conditions": [
+            { "client_value": "{{message_text}}", "type": "regex", "condition_value": "/Ref: gp1\\|L=(paid|organic|social|referral|other),/", "operation": "contains" }
+          ],
+          "result": [ { "handler": "goto", "params": { "type": "question", "step": 3 } } ]
+        }
+      },
+      {
+        "handler": "conditions",
+        "params": {
+          "logic": "and",
+          "conditions": [ { "term1": "{{lead.cf.900006}}", "term2": "", "operation": "=", "value_type": "custom_value" } ],
+          "result": [ { "handler": "goto", "params": { "type": "question", "step": 2 } } ]
+        }
+      }
+    ]
+  },
+  "2": {
+    "question": [
+      { "handler": "action", "params": { "name": "set_custom_fields", "params": { "type": 2, "custom_fields_id": 900006, "value": "site|1a={{regexp./\\|F=([a-z]*)\\|P=/}}|{{regexp./Ref: gp1\\|L=([a-z0-9._,-]*)\\|F=/}}" } } }
+    ]
+  },
+  "3": {
+    "question": [
+      { "handler": "action", "params": { "name": "set_custom_fields", "params": { "type": 2, "custom_fields_id": 900001, "value": "{{regexp./Ref: gp1\\|L=[a-z]*,([a-z0-9._-]*),/}}" } } },
+      { "handler": "action", "params": { "name": "set_custom_fields", "params": { "type": 2, "custom_fields_id": 900002, "value": "{{regexp./Ref: gp1\\|L=[a-z]*,[a-z0-9._-]*,([a-z0-9._-]*),/}}" } } },
+      { "handler": "action", "params": { "name": "set_custom_fields", "params": { "type": 2, "custom_fields_id": 900003, "value": "{{regexp./Ref: gp1\\|L=[a-z]*,[a-z0-9._-]*,[a-z0-9._-]*,([a-z0-9._-]*),/}}" } } },
+      { "handler": "action", "params": { "name": "set_custom_fields", "params": { "type": 2, "custom_fields_id": 900004, "value": "{{regexp./Ref: gp1\\|L=[a-z]*,[a-z0-9._-]*,[a-z0-9._-]*,[a-z0-9._-]*,([a-z0-9._-]*)\\|/}}" } } },
+      {
+        "handler": "conditions",
+        "params": {
+          "logic": "and",
+          "conditions": [ { "term1": "{{lead.cf.900006}}", "term2": "", "operation": "=", "value_type": "custom_value" } ],
+          "result": [ { "handler": "goto", "params": { "type": "question", "step": 2 } } ]
+        }
+      }
+    ]
+  },
+  "conversation": false
+}

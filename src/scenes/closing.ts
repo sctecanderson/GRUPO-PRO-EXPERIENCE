@@ -1,4 +1,4 @@
-import { site, waLink } from '../content/site';
+import { site, waLink, refToken } from '../content/site';
 import { services } from '../content/services';
 import { products } from '../content/products';
 import { gsap, reducedMotion, getLenis } from '../lib/motion';
@@ -25,7 +25,7 @@ export function initClosing() {
 
   // ---- contato
   const contactItems = `
-    <li><span>WhatsApp</span><a href="${waLink()}" target="_blank" rel="noopener">${site.whatsappLabel}</a></li>
+    <li><span>WhatsApp</span><a href="${waLink()}" data-wa-static target="_blank" rel="noopener">${site.whatsappLabel}</a></li>
     <li><span>E-mail</span><a href="mailto:${site.email}">${site.email}</a></li>
     <li><span>Endereço</span><p>${site.address}</p></li>
     <li><span>Instagram</span><a href="${site.instagram}" target="_blank" rel="noopener">@grupoprocomunicacao</a></li>`;
@@ -61,7 +61,9 @@ export function initClosing() {
       d.get('msg') ? `Detalhes: ${d.get('msg')}` : '',
     ].filter(Boolean);
     window.dispatchEvent(new CustomEvent('lead:whatsapp', { detail: servico }));
-    window.open(waLink(parts.join(' ')), '_blank', 'noopener');
+    // identificador estável: produto da loja pelo id; serviço pelo título sem acento (o texto da opção não muda)
+    const produto = products.find((p) => p.name === servico)?.id ?? refToken(servico, 32);
+    window.open(waLink(parts.join(' '), { produto }), '_blank', 'noopener');
   });
 
   // ---- footer
@@ -77,7 +79,7 @@ export function initClosing() {
     `<li><a href="#tabela">Tabela comercial</a></li>`,
   ].join('');
   document.querySelector('[data-ftr-contact]')!.innerHTML = `
-    <li><a href="${waLink()}" target="_blank" rel="noopener">WhatsApp ${site.whatsappLabel}</a></li>
+    <li><a href="${waLink()}" data-wa-static target="_blank" rel="noopener">WhatsApp ${site.whatsappLabel}</a></li>
     <li><a href="mailto:${site.email}">${site.email}</a></li>
     <li><a href="${site.instagram}" target="_blank" rel="noopener">Instagram</a> · <a href="${site.facebook}" target="_blank" rel="noopener">Facebook</a></li>
     <li class="ftr__addr">${site.address}</li>`;

@@ -24,7 +24,7 @@ export function initHeader() {
     .map((b) => `<li style="--c:${b.color}">${b.name} <span>${b.area}</span></li>`)
     .join('');
   document.querySelector('[data-contact]')!.innerHTML = `
-    <a href="${waLink()}" target="_blank" rel="noopener">WhatsApp ${site.whatsappLabel}</a>
+    <a href="${waLink()}" data-wa-static target="_blank" rel="noopener">WhatsApp ${site.whatsappLabel}</a>
     <a href="mailto:${site.email}">${site.email}</a>
     <a href="${site.instagram}" target="_blank" rel="noopener">Instagram @grupoprocomunicacao</a>
     <span style="color:var(--mute)">${site.address}</span>`;

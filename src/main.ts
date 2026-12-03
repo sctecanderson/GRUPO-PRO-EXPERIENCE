@@ -27,9 +27,11 @@ import { initStore } from './scenes/store';
 import { initClosing } from './scenes/closing';
 import { initSpeedo } from './lib/speedo';
 import { initAnalytics } from './lib/analytics';
+import { initAttribution } from './lib/attribution';
 import { initConsent } from './lib/consent';
 import { initFloating } from './components/floating';
 
+initAttribution();
 initSmoothScroll();
 initHeader();
 initA11y();

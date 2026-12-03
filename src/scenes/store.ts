@@ -49,7 +49,7 @@ export function initStore() {
       const pic = picture({ name: c.img, widths: [160, 320], sizes: '(max-width: 767px) 22vw, 128px', alt: '' });
       const count = products.filter((p) => p.category === c.id).length;
       if (count) return `<li><button type="button" class="cat" data-cat="${c.id}" aria-pressed="false"><span class="cat__img">${pic}</span><span class="cat__label">${c.label}</span><small>${count} ${count > 1 ? 'produtos' : 'produto'}</small></button></li>`;
-      return `<li><a class="cat" href="${waLink(`Olá! Vim pelo site e gostaria de um orçamento de ${c.order ?? c.label}.`)}" target="_blank" rel="noopener" data-wa-static><span class="cat__img">${pic}</span><span class="cat__label">${c.label}</span><small>Sob encomenda</small></a></li>`;
+      return `<li><a class="cat" href="${waLink(`Olá! Vim pelo site e gostaria de um orçamento de ${c.order ?? c.label}.`, { produto: `cat-${c.id}` })}" target="_blank" rel="noopener" data-wa-static><span class="cat__img">${pic}</span><span class="cat__label">${c.label}</span><small>Sob encomenda</small></a></li>`;
     })
     .join('');
 
@@ -64,7 +64,7 @@ export function initStore() {
       const swap = p.hover ? `<button type="button" class="product__swap" data-swap aria-pressed="false" aria-label="Ver outra foto de ${p.name}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h13l-3-3M20 16H7l3 3"/></svg></button>` : '';
       const cat = categories.find((c) => c.id === p.category)?.label ?? 'Sinalização';
       // linha do link secundário sempre reservada: preço e botões alinhados entre os cards
-      const wa = waLink(`Olá! Vim pelo site e quero um orçamento do produto ${p.name}.`);
+      const wa = waLink(`Olá! Vim pelo site e quero um orçamento do produto ${p.name}.`, { produto: p.id });
       // produtos com página de valores: CTA principal leva aos valores; o orçamento pelo WhatsApp continua como link
       const cta = p.valores
         ? `<a class="btn btn--destaque product__cta" href="${p.valores.href}">${p.valores.label}</a>`
@@ -93,7 +93,7 @@ export function initStore() {
         <h3>Precisa de outro formato?</h3>
         <p class="product__text">Letras em PVC, adesivos, banners e estruturas em outros tamanhos e materiais, produzidos sob encomenda pela nossa equipe.</p>
         <div class="product__actions">
-          <a class="btn btn--accent product__cta" href="${waLink('Olá! Vim pelo site e preciso de um produto sob medida.')}" data-wa-static target="_blank" rel="noopener">Falar com a equipe</a>
+          <a class="btn btn--accent product__cta" href="${waLink('Olá! Vim pelo site e preciso de um produto sob medida.', { produto: 'sob-medida' })}" data-wa-static target="_blank" rel="noopener">Falar com a equipe</a>
         </div>
       </div>
     </li>`;
@@ -198,7 +198,7 @@ export function initStore() {
         </div>
         ${priceHtml}
         ${conditions}
-        <a class="btn btn--accent btn--lg quote__cta" href="${waLink(msg)}" target="_blank" rel="noopener" data-wa-static>Solicitar orçamento <span aria-hidden="true">→</span></a>
+        <a class="btn btn--accent btn--lg quote__cta" href="${waLink(msg, { produto: `${line.id}-${sizeId}` })}" target="_blank" rel="noopener" data-wa-static>Solicitar orçamento <span aria-hidden="true">→</span></a>
       </aside>`;
   };
 

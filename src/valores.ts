@@ -16,6 +16,7 @@ import { initA11y } from './components/a11y';
 import { initConsent } from './lib/consent';
 import { initFloating } from './components/floating';
 import { initAnalytics } from './lib/analytics';
+import { initAttribution } from './lib/attribution';
 import { picture } from './lib/media';
 import { site, waLink } from './content/site';
 import pricing from './content/pricing.json';
@@ -36,7 +37,7 @@ const $ = <T extends HTMLElement>(s: string) => document.querySelector<T>(s)!;
 const MAX_W = 450; // largura do maior modelo: escala comum dos desenhos
 
 // ---------- pedido pelo WhatsApp ----------
-interface Order { intro: string; lines: string[] }
+interface Order { intro: string; lines: string[]; /** identificador estável do produto na referência de rastreamento */ produto: string }
 const payLines = (o: Offer, pay: Pay): string[] => {
   if (pay === 'avista') return ['Pagamento: à vista', `Valor: ${brlText(o.avista)}`];
   const p = o.parcelas[pay];
@@ -45,7 +46,7 @@ const payLines = (o: Offer, pay: Pay): string[] => {
   return [`Pagamento: cartão em ${pay}x de ${brlText(p)}`, `Valor total: ${brlText(total)}`];
 };
 const orderLink = (order: Order, o: Offer, pay: Pay) =>
-  waLink([order.intro, '', ...order.lines, ...payLines(o, pay), '', 'Gostaria de confirmar as condições de entrega.'].join('\n'));
+  waLink([order.intro, '', ...order.lines, ...payLines(o, pay), '', 'Gostaria de confirmar as condições de entrega.'].join('\n'), { produto: order.produto });
 
 // ---------- bloco de compra: preço à vista, forma de pagamento, total e pedido ----------
 const buys = new Map<string, { offer: Offer; order: Order }>();
@@ -144,6 +145,7 @@ function renderModels() {
       const order: Order = {
         intro: `Olá! Vi o Backdrop ${m.name} no site do Grupo PRO e gostaria de fechar meu pedido.`,
         lines: [`Modelo: ${m.name}`, `Medidas: ${m.width} × ${m.height} cm`],
+        produto: `backdrop-${m.id}`,
       };
       return `<li class="vl-model${m.featured ? ' is-featured' : ''}" style="--w:${m.width / MAX_W}">
         <article aria-labelledby="m-${m.id}">
@@ -177,13 +179,13 @@ function renderBalcao() {
   $('[data-balcao-offers]').innerHTML = `
     <article class="vl-offer" aria-labelledby="of-avulso">
       <header><h3 id="of-avulso">Venda avulsa</h3><p>Só o Balcão PRO personalizado.</p></header>
-      ${buyBlock('bc-avulso', balcao.avulso, { intro, lines: ['Opção: venda avulsa'] })}
+      ${buyBlock('bc-avulso', balcao.avulso, { intro, lines: ['Opção: venda avulsa'], produto: 'balcao-avulso' })}
     </article>
     <article class="vl-offer vl-offer--combo" aria-labelledby="of-combo">
       <p class="vl-badge">COMBO EXCLUSIVO</p>
       <header><h3 id="of-combo">Combo com Backdrop PRO</h3><p>Valor do balcão na compra junto com um Backdrop PRO.</p>
         <p class="vl-save">Economize ${brl(balcaoEconomia)} à vista</p></header>
-      ${buyBlock('bc-combo', balcao.combo, { intro, lines: ['Opção: combo com Backdrop PRO (informar o modelo do Backdrop)'] })}
+      ${buyBlock('bc-combo', balcao.combo, { intro, lines: ['Opção: combo com Backdrop PRO (informar o modelo do Backdrop)'], produto: 'balcao-combo' })}
     </article>`;
 }
 
@@ -199,7 +201,7 @@ function renderTiles(kind: 'blackout' | 'reposicao') {
     const lines = [`Modelo: PRO ${id} (${m.width} × ${m.height} cm)`, `Valor à vista: ${brlText(o.avista)}`];
     if (p10 !== null && t10 !== null) lines.push(`Ou cartão em 10x de ${brlText(p10)} (total ${brlText(t10)})`);
     if (kind === 'reposicao') lines.push('Já tenho a estrutura Backdrop PRO.');
-    const href = waLink([`Olá! Vi a ${name.toLowerCase().startsWith('reposi') ? 'reposição de tecido Oxford' : 'opção de Blackout'} no site do Grupo PRO e gostaria de fazer o pedido.`, '', ...lines, '', 'Gostaria de confirmar as condições de entrega.'].join('\n'));
+    const href = waLink([`Olá! Vi a ${name.toLowerCase().startsWith('reposi') ? 'reposição de tecido Oxford' : 'opção de Blackout'} no site do Grupo PRO e gostaria de fazer o pedido.`, '', ...lines, '', 'Gostaria de confirmar as condições de entrega.'].join('\n'), { produto: `${kind}-${id}` });
     return `<li class="vl-tile" style="--w:${m.width / MAX_W}">
       <span class="vl-tile__name">PRO ${id}</span>
       <span class="vl-tile__bar" aria-hidden="true"><i></i></span>
@@ -236,6 +238,7 @@ function renderRest() {
   $('[data-ftr-legal]').textContent = `© ${new Date().getFullYear()} Grupo PRO Comunicação. Proprint Serviços de Comunicação Visual Ltda. · CNPJ 65.977.151/0001-40.`;
 }
 
+initAttribution();
 initSmoothScroll();
 initHeader();
 initA11y();

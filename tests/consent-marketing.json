@@ -1,0 +1,1 @@
+{ "cookies": [], "origins": [{ "origin": "http://127.0.0.1:5173", "localStorage": [{ "name": "gp-consent-v1", "value": "{\"analytics\":false,\"marketing\":true,\"ts\":\"2026-12-03T00:00:00.000Z\",\"origin\":{\"v\":1,\"granted\":true,\"ts\":\"2026-12-03T00:00:00.000Z\"}}" }] }] }

@@ -125,5 +125,7 @@ body:has(.a11y:not([hidden])) .fab__assist { display: none; }
      sem cobrir os valores da abertura */
   .fab:not(.has-top):not(.is-open) .fab__btn--wa { opacity: 0; visibility: hidden; transform: translateY(8px); transition: opacity 260ms ease, transform 260ms ease, visibility 0s linear 260ms; }
   /* aviso de cookies ocupa a base da tela: os botões aguardam a escolha */
-  body:has(.consent:not([hidden])) .fab { opacity: 0; visibility: hidden; }
+  body:has(.consent:not([hidden]):not(.consent--origin)) .fab { opacity: 0; visibility: hidden; }
+  /* pedido só sobre a origem: o WhatsApp flutuante continua disponível, acima do aviso */
+  body:has(.consent--origin:not([hidden])) .fab { bottom: calc(var(--consent-h, 280px) + 28px); }
 }
