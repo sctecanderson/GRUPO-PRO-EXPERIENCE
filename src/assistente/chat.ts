@@ -11,7 +11,7 @@ import mascotMsg from './mascote/mascote-avatar-mensagem-estatico.svg?url';
 import { waLink } from '../content/site';
 import { picture } from '../lib/media';
 import {
-  FREE_MAX, FREE_TEXT, answerLabel, cleanText, directMessage, isOther, nextStep, note, options, productId, question,
+  FREE_MAX, FREE_TEXT, answerLabel, answered,cleanText, directMessage, isOther, nextStep, note, options, productId, question,
   restore, serialize, summary, summaryMessage, termsShown, withoutTyped, type Answers, type StepId,
 } from './fluxo';
 
@@ -155,7 +155,7 @@ export function createChat(genericWa: string, onClose: (ended: boolean) => void)
 
   function reply(id: StepId, value: string) {
     answers = { ...answers, [id]: value };
-    history = [...history, id];
+    history = answered(answers);
     persist();
     render();
     if (!isOther(answers) && !nextStep(answers)) mood('summary');

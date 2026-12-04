@@ -190,6 +190,38 @@ test('voltar, trocar modelo, recomeçar e encerrar', async ({ page }) => {
   await expect(page.locator('[data-assist-start]')).toHaveText('Iniciar conversa');
 });
 
+test('trocar o modelo e recarregar não apaga respostas, antes nem depois de escolher o novo', async ({ page }) => {
+  await openChat(page);
+  await toPayment(page, '370', '300');
+  await pick(page, 'pagamento', '10');
+  await skip(page, 'cidade');
+  await skip(page, 'nome');
+  const reopen = async () => {
+    await page.reload();
+    await openInvite(page);
+    await page.locator('[data-assist-start]').click();
+  };
+  await chat(page).getByRole('button', { name: 'Trocar o modelo' }).click();
+  await reopen(); // no meio da troca
+  await expect(chat(page).locator('.pro-msg--user').filter({ hasText: '10x no cartão' })).toHaveCount(1);
+  await pick(page, 'modelo', '375');
+  await reopen(); // depois da troca
+  await expect(chat(page).locator('[data-chat-send]')).toBeVisible(); // conversa completa, sem pergunta repetida
+  const msg = await sendText(page);
+  expect(msg).toContain('Produto: Backdrop PRO 375');
+  expect(msg).toContain('cartão em 10x de R$ 489,90');
+});
+
+test('sem sugestão, a ressalva não cita largura informada', async ({ page }) => {
+  await openChat(page);
+  await pick(page, 'produto', 'backdrop');
+  await pick(page, 'uso', 'evento');
+  await pick(page, 'espaco', 'ns');
+  await pick(page, 'modelo', '300');
+  const note = chat(page).locator('.pro-msg--note').last();
+  await expect(note).toHaveText('Confirme as medidas e o local com a equipe comercial.');
+});
+
 test('outro produto: só o WhatsApp direto, sem perguntas', async ({ page }) => {
   await openChat(page);
   await pick(page, 'produto', 'outro');
