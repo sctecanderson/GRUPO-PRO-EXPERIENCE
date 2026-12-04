@@ -52,8 +52,15 @@
 }
 .hero__title .line--accent { color: var(--pro); }
 .hero__lede { max-width: 44ch; font-size: var(--t-lede); color: rgba(244, 246, 245, 0.74); }
-.hero__ctas { display: flex; flex-wrap: wrap; gap: 12px; }
-.hero__ctas .hero__cta { --h: 64px; padding: 0 44px; font-size: 1.125rem; letter-spacing: 0.02em; } /* único botão do hero */
+.hero__ctas { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; }
+.hero__ctas .hero__cta {
+  --h: 64px;
+  min-width: min(228px, 100%);
+  padding: 0 30px;
+  font-size: 1.0625rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
 
 /* Rodapé do hero */
 .hero__foot {
@@ -97,8 +104,8 @@
   .hero__copy { left: var(--gutter); right: var(--gutter); width: auto; bottom: 13svh; gap: 20px; }
   .hero__title { font-size: clamp(2rem, 9.6vw, 3.4rem); }
   .hero__lede { font-size: 0.98rem; }
-  .hero__ctas { flex-direction: column; }
-  .hero__ctas .btn { width: 100%; }
+  .hero__ctas { flex-direction: column; gap: 12px; }
+  .hero__ctas .btn { --h: 56px; width: 100%; min-width: 0; padding: 0 24px; font-size: 1rem; }
   .hero__foot { bottom: 3svh; }
   .hero__brands { display: none; }
   .tile figcaption { display: none; }
@@ -131,13 +138,14 @@
   .hero__foot { position: relative; left: auto; right: auto; bottom: auto; padding: 18px var(--gutter) max(16px, 3svh); flex: none; }
 }
 @media (max-width: 767px) and (max-height: 700px) {
-  .hero__ctas { flex-direction: row; }
-  .hero__ctas { flex-wrap: nowrap; }
-  .hero__ctas .btn { --h: 48px; padding: 0 12px; font-size: 0.875rem; flex: 1; width: auto; }
+  .hero__ctas { flex-direction: column; gap: 10px; }
+  .hero__ctas .btn { --h: 48px; width: 100%; min-width: 0; padding: 0 18px; font-size: 0.9375rem; }
   .hero__copy { gap: 14px; }
   .hero__lede { font-size: 0.88rem; }
 }
 /* larguras intermediárias (tablet deitado / notebook pequeno): título proporcional para não encostar no portfólio */
 @media (min-width: 768px) and (max-width: 1180px) {
   .hero__title { font-size: clamp(2.4rem, 4.8vw, 4rem); }
+  .hero__ctas { gap: 12px; }
+  .hero__ctas .hero__cta { --h: 56px; min-width: min(196px, 100%); padding: 0 22px; font-size: 0.95rem; }
 }

@@ -40,21 +40,91 @@ test('header: brilho do CTA pulsa, para no hover/foco e com animações desativa
   expect(await anim()).toBe('none');
 });
 
-test('destaque: VER VALORES é o único botão do hero e a cor se repete nos destaques', async ({ page }) => {
+test('hero: dois CTAs comerciais (BACKDROP PRO e BALCÃO PRO), cores, destinos, layout e foco', async ({ page }, info) => {
   const cor = (seletor: string, propriedade: string) => page.locator(seletor).first().evaluate((el, p) => getComputedStyle(el).getPropertyValue(p), propriedade);
   await page.goto('/');
+  await page.waitForTimeout(1400);
   const botoes = page.locator('.hero__ctas a');
-  await expect(botoes).toHaveCount(1);
-  await expect(botoes).toContainText('VER VALORES');
-  await expect(botoes).toHaveAttribute('href', '/valores/');
-  const destaque = await cor('.hero__cta', 'background-color');
-  expect(destaque).toBe('rgb(255, 138, 31)');
+  await expect(botoes).toHaveCount(2);
 
-  await page.goto('/valores/#backdrop');
+  const btnBackdrop = botoes.nth(0);
+  const btnBalcao = botoes.nth(1);
+
+  await expect(btnBackdrop).toContainText('BACKDROP PRO');
+  await expect(btnBackdrop).toHaveAttribute('href', '/valores/#backdrop');
+  await expect(btnBalcao).toContainText('BALCÃO PRO');
+  await expect(btnBalcao).toHaveAttribute('href', '/valores/#balcao');
+
+  const destaque = await btnBackdrop.evaluate((el) => getComputedStyle(el).backgroundColor);
+  const verde = await btnBalcao.evaluate((el) => getComputedStyle(el).backgroundColor);
+  expect(destaque).toBe('rgb(255, 138, 31)');
+  expect(verde).toBe('rgb(92, 229, 187)');
+
+  // padrão visual consistente entre os dois botões (altura, tipografia, bordas e contraste AA)
+  const metrics = await page.evaluate(() => {
+    const parse = (c: string) => { const m = c.match(/[\d.]+/g)!.map(Number); return { r: m[0], g: m[1], b: m[2] }; };
+    const lum = (c: { r: number; g: number; b: number }) => { const f = (v: number) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }; return 0.2126 * f(c.r) + 0.7152 * f(c.g) + 0.0722 * f(c.b); };
+    const contrast = (fg: string, bg: string) => { const L1 = lum(parse(fg)), L2 = lum(parse(bg)); return (Math.max(L1, L2) + 0.05) / (Math.min(L1, L2) + 0.05); };
+    const els = [...document.querySelectorAll<HTMLElement>('.hero__ctas a')];
+    return {
+      overflow: document.documentElement.scrollWidth - innerWidth,
+      innerWidth,
+      items: els.map((el) => {
+        const cs = getComputedStyle(el);
+        const r = el.getBoundingClientRect();
+        return {
+          left: r.left, right: r.right, top: r.top, bottom: r.bottom, width: r.width, height: r.height,
+          fontSize: cs.fontSize, fontWeight: cs.fontWeight, borderRadius: cs.borderRadius,
+          contrast: contrast(cs.color, cs.backgroundColor),
+        };
+      }),
+    };
+  });
+
+  expect(metrics.overflow).toBeLessThanOrEqual(0);
+  const [b1, b2] = metrics.items;
+  expect(b1.height).toBeCloseTo(b2.height, 1);
+  expect(b1.fontSize).toBe(b2.fontSize);
+  expect(b1.fontWeight).toBe('700');
+  expect(b2.fontWeight).toBe('700');
+  expect(b1.borderRadius).toBe(b2.borderRadius);
+  expect(b1.contrast).toBeGreaterThanOrEqual(4.5);
+  expect(b2.contrast).toBeGreaterThanOrEqual(4.5);
+  expect(b1.height).toBeGreaterThanOrEqual(44);
+  expect(b2.height).toBeGreaterThanOrEqual(44);
+
+  if (info.project.name === 'mobile') {
+    expect(b1.left).toBeGreaterThanOrEqual(0);
+    expect(b1.right).toBeLessThanOrEqual(metrics.innerWidth);
+    expect(b2.left).toBeGreaterThanOrEqual(0);
+    expect(b2.right).toBeLessThanOrEqual(metrics.innerWidth);
+    expect(b2.top).toBeGreaterThanOrEqual(b1.bottom);
+  } else {
+    expect(Math.abs(b1.top - b2.top)).toBeLessThanOrEqual(2);
+    expect(b2.left).toBeGreaterThan(b1.right);
+  }
+
+  // foco de teclado entre os dois botões
+  await btnBackdrop.focus();
+  await expect(btnBackdrop).toBeFocused();
+  await page.keyboard.press('Tab');
+  await expect(btnBalcao).toBeFocused();
+
+  // destino 1: BACKDROP PRO → /valores/#backdrop (e consistência da cor laranja nos destaques)
+  await btnBackdrop.click();
+  await expect(page).toHaveURL(/\/valores\/#backdrop$/);
+  await expect(page.locator('#backdrop')).toBeVisible();
   expect(await cor('.vl-badge', 'background-color')).toBe(destaque);
   expect(await cor('.vl-model.is-featured article', 'box-shadow')).toContain(destaque);
   expect(await cor('.vl-offer--combo', 'box-shadow')).toContain(destaque);
   expect(await cor('.vl-save', 'background-color')).toBe(destaque);
+
+  // destino 2: BALCÃO PRO → /valores/#balcao
+  await page.goto('/');
+  await page.waitForTimeout(1200);
+  await page.locator('.hero__ctas a').nth(1).click();
+  await expect(page).toHaveURL(/\/valores\/#balcao$/);
+  await expect(page.locator('#balcao')).toBeVisible();
 });
 
 test('fechamento: marca em contorno ao fundo e botão legível nos dois temas', async ({ page }) => {
