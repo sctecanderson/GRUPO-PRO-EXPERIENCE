@@ -47,7 +47,8 @@ export function suggestModel(space?: string): BackdropModel | undefined {
   return sized().filter((m) => m.sidesWidth! <= cm).pop();
 }
 
-const SUGGESTION_NOTE = 'É uma sugestão pela largura informada, não uma garantia de instalação. Confirme as medidas e o local com a equipe comercial.';
+const CONFIRM_NOTE = 'Confirme as medidas e o local com a equipe comercial.';
+const SUGGESTION_NOTE = `É uma sugestão pela largura informada, não uma garantia de instalação. ${CONFIRM_NOTE}`;
 
 // ---------- pagamento ----------
 export const paymentLabel = (o: Offer, pay: string, fmt: (v: number) => string = brl): string => {
@@ -85,6 +86,10 @@ export function flow(a: Answers): StepId[] {
 /** próximo passo sem resposta; null = conversa completa */
 export const nextStep = (a: Answers): StepId | null => flow(a).find((id) => a[id] === undefined) ?? null;
 export const isOther = (a: Answers) => a.produto === 'outro';
+/** passos já respondidos, na ordem do fluxo: trocar uma resposta antiga não a leva para o fim (restore depende disso) */
+export const answered = (a: Answers): StepId[] => flow(a).filter((id) => a[id] !== undefined);
+/** formas de pagamento sem valores: valem enquanto o modelo está sendo trocado e ainda não há oferta */
+const PAYMENT_PLAIN: Record<string, string> = { avista: 'À vista', ...Object.fromEntries(INSTALLMENTS.map((n) => [n, `${n}x no cartão`])), ns: 'Ainda vou decidir' };
 
 export function question(id: StepId, a: Answers): string {
   switch (id) {
@@ -156,7 +161,7 @@ export function note(id: StepId, a: Answers): string | null {
     const m = model(a.modelo);
     const cm = Number(a.espaco);
     if (m?.sidesWidth && !Number.isNaN(cm) && m.sidesWidth > cm) return `Atenção: o ${m.name} com laterais mede ${m.sidesWidth} cm, mais que a faixa informada. Confirme o espaço com a equipe comercial.`;
-    return SUGGESTION_NOTE;
+    return suggestModel(a.espaco) ? SUGGESTION_NOTE : CONFIRM_NOTE;
   }
   if (id === 'quantidade' && a.quantidade !== '1') return condition('Duas unidades');
   if (id === 'arte' && a.arte === 'criar') return condition('Arte');
@@ -167,6 +172,7 @@ export function note(id: StepId, a: Answers): string | null {
 export function answerLabel(id: StepId, a: Answers): string {
   const v = a[id] ?? '';
   if (FREE_TEXT.includes(id)) return v || 'Prefiro não informar';
+  if (id === 'pagamento' && !mainOffer(a)) return PAYMENT_PLAIN[v] ?? v;
   const o = options(id, a).find((x) => x.v === v);
   return o ? o.label : v;
 }
@@ -240,7 +246,8 @@ export function restore(raw: unknown): { history: StepId[]; answers: Answers } {
   for (const id of s.h) {
     const v = s.a[id];
     if (typeof v !== 'string' || answers[id] !== undefined || !flow(answers).includes(id)) break;
-    if (FREE_TEXT.includes(id) ? v !== '' : !options(id, answers).some((o) => o.v === v)) break;
+    const known = id === 'pagamento' && !mainOffer(answers) ? Object.hasOwn(PAYMENT_PLAIN, v) : options(id, answers).some((o) => o.v === v);
+    if (FREE_TEXT.includes(id) ? v !== '' : !known) break;
     answers[id] = v;
     history.push(id);
   }
