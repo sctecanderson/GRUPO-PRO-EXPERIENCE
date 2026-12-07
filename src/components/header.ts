@@ -8,13 +8,30 @@ export function initHeader() {
   const menuNav = document.querySelector<HTMLElement>('[data-menu-nav]')!;
   const btn = document.querySelector<HTMLButtonElement>('[data-menu-btn]')!;
 
+  // Símbolo de toldo da Store: 3 partes (verde | branco | verde) com abas arredondadas, sem nome/logo Grupo PRO
+  const storeAwning = `<svg class="store-mark__icon" viewBox="0 0 48 20" aria-hidden="true" focusable="false">
+    <path class="store-mark__white" d="M18.1 2H29.9L31.4 11.5L31 12.5A7 6 0 0 1 17 12.5L16.6 11.5Z"/>
+    <path class="store-mark__green" d="M7.5 2H18.5L17 11.5V12.5A7 6 0 0 1 3 12.5V11.5Z"/>
+    <path class="store-mark__green" d="M29.5 2H40.5L45 11.5V12.5A7 6 0 0 1 31 12.5V11.5Z"/>
+    <path class="store-mark__fold" d="M3 11.5H45"/>
+  </svg>`;
+  const isStore = (l: { href: string }) => l.href.endsWith('#store');
+
   // fora da home (página /valores/) as âncoras das seções apontam para a home
   const onValores = document.body.dataset.page === 'valores';
   const base = onValores ? '/' : '';
   const links = site.nav.map((l) => ({ ...l, href: base + l.href }));
-  nav.innerHTML = links.map((l) => `<a href="${l.href}">${l.label}</a>`).join('');
-  menuNav.innerHTML = [...links, { label: 'Valores', href: onValores ? '#backdrop' : '/valores/' }, { label: 'Contato', href: '#contato' }]
-    .map((l, i) => `<a href="${l.href}" style="transition-delay:${120 + i * 50}ms"><small>0${i + 1}</small>${l.label}</a>`)
+  nav.innerHTML = links
+    .map((l) => (isStore(l)
+      ? `<a class="hdr__store" href="${l.href}" aria-label="Store">${storeAwning}<span class="store-mark__label">STORE</span></a>`
+      : `<a href="${l.href}">${l.label}</a>`))
+    .join('');
+  const coreLinks = links.filter((l) => l.label !== 'Contato');
+  const contactLink = links.find((l) => l.label === 'Contato') ?? { label: 'Contato', href: `${base}#contato` };
+  menuNav.innerHTML = [...coreLinks, { label: 'Valores', href: onValores ? '#backdrop' : '/valores/' }, contactLink]
+    .map((l, i) => (isStore(l)
+      ? `<a class="menu__store" href="${l.href}" style="transition-delay:${120 + i * 50}ms"><small>0${i + 1}</small>STORE</a>`
+      : `<a href="${l.href}" style="transition-delay:${120 + i * 50}ms"><small>0${i + 1}</small>${l.label}</a>`))
     .join('');
 
   const brandItems = site.brands.map((b) => `<li style="--c:${b.color}"><b>${b.name}</b><span>${b.area}</span></li>`).join('');

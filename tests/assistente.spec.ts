@@ -373,6 +373,18 @@ test('responsivo: cabe na tela, sem rolagem lateral, controles sempre visíveis'
   await expect(page.locator('[data-assist-toggle]')).toBeFocused();
 });
 
+test('menu completo oculta a janela de conversa enquanto aberto', async ({ page }, info) => {
+  test.skip(info.project.name === 'mobile', 'no celular a conversa ocupa a tela inteira');
+  await openChat(page, '/');
+  await page.evaluate(() => scrollTo(0, 0)); // openInvite rola para baixo e recolhe o header; voltar ao topo traz o botão Menu à tela
+  const menuBtn = page.locator('[data-menu-btn]');
+  await expect(menuBtn).toBeInViewport();
+  await menuBtn.click();
+  await expect(chat(page)).toBeHidden();
+  await page.keyboard.press('Escape');
+  await expect(chat(page)).toBeVisible();
+});
+
 test.describe('mascote', () => {
   const face = (page: Page) => chat(page).locator('.pro-chat__avatar .gp-bot-avatar');
   const mood = (page: Page, state: string) => expect(face(page)).toHaveAttribute('data-state', state);

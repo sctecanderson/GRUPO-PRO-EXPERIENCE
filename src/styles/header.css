@@ -14,7 +14,7 @@
 .hdr.is-hidden { transform: translateY(-110%); }
 .hdr.is-hidden:focus-within { transform: none; } /* foco pelo teclado traz o header de volta */
 .hdr__logo img { width: auto; height: 30px; }
-.hdr__nav { display: flex; gap: 4px; }
+.hdr__nav { display: flex; align-items: center; gap: 4px; }
 .hdr__nav a {
   position: relative; padding: 8px 14px; font-size: 0.875rem; font-weight: 500; color: rgba(244, 246, 245, 0.78);
   transition: color var(--dur-fast) ease;
@@ -25,6 +25,30 @@
 }
 .hdr__nav a:hover { color: var(--white); }
 .hdr__nav a:hover::after { transform: scaleX(1); transform-origin: left; }
+
+/* Item especial STORE na navbar desktop: toldo 3 partes (verde/branco/verde) + texto STORE em branco, sem fundo nem borda de botão */
+.hdr__nav a.hdr__store {
+  display: inline-flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+  padding: 4px 14px 6px; color: #ffffff; background: none; border: 0; box-shadow: none;
+  transition: transform var(--dur-fast) var(--ease-out), color var(--dur-fast) ease;
+}
+.hdr__nav a.hdr__store::after { left: 12px; right: 12px; bottom: 1px; height: 1.5px; }
+.store-mark__icon { display: block; width: 44px; height: 18px; overflow: visible; transition: transform var(--dur-fast) var(--ease-out), filter var(--dur) var(--ease-out); }
+.store-mark__green { fill: var(--pro); }
+.store-mark__white { fill: #ffffff; }
+.store-mark__fold { stroke: rgba(11, 14, 13, 0.22); stroke-width: 0.9; fill: none; }
+.hdr__store .store-mark__label {
+  font-family: var(--f-display); font-size: 0.8125rem; font-weight: 800; letter-spacing: 0.1em; line-height: 1;
+  color: #ffffff; transition: color var(--dur-fast) ease;
+}
+.hdr__nav a.hdr__store:hover .store-mark__icon,
+.hdr__nav a.hdr__store:focus-visible .store-mark__icon {
+  transform: translateY(-1.5px);
+  filter: drop-shadow(0 3px 8px rgba(92, 229, 187, 0.35));
+}
+.hdr__nav a.hdr__store:hover .store-mark__label,
+.hdr__nav a.hdr__store:focus-visible .store-mark__label { color: var(--pro); }
+.hdr__nav a.hdr__store:focus-visible { outline: 2px solid var(--pro); outline-offset: 4px; border-radius: 6px; }
 .hdr__actions { display: flex; justify-content: flex-end; align-items: center; gap: 10px; }
 .hdr__cta { --h: 42px; position: relative; padding: 0 11px; font-size: 0.8125rem; letter-spacing: 0.01em; } /* caixa alta ocupando a mesma largura */
 .btn-icon {
@@ -105,6 +129,7 @@
   content: '→'; margin-left: auto; font-family: var(--f-body); font-size: 0.45em; font-weight: 400; color: rgba(244, 246, 245, 0.35);
   transition: transform var(--dur) var(--ease-out), color var(--dur-fast) ease;
 }
+.menu__nav a.menu__store { font-weight: 800; letter-spacing: 0.04em; color: var(--white); }
 .menu__nav a:hover, .menu__nav a:focus-visible { color: var(--pro); }
 .menu__nav a:hover small, .menu__nav a:focus-visible small { color: var(--pro); }
 .menu__nav a:hover::after, .menu__nav a:focus-visible::after { color: var(--pro); transform: translateX(6px); }

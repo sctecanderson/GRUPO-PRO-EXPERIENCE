@@ -63,6 +63,12 @@ html[data-theme='light'] { scrollbar-color: #c3cac7 #f0f2f0; }
 [data-theme='light'] .hdr__nav a { color: #3c4441; }
 [data-theme='light'] .hdr__nav a:hover { color: #101412; }
 [data-theme='light'] .hdr__nav a::after { background: var(--c-accent-text); }
+[data-theme='light'] .hdr__nav a.hdr__store,
+[data-theme='light'] .hdr__store .store-mark__label { color: #101412; }
+[data-theme='light'] .hdr__nav a.hdr__store:hover .store-mark__label,
+[data-theme='light'] .hdr__nav a.hdr__store:focus-visible .store-mark__label { color: var(--c-accent-text); }
+[data-theme='light'] .hdr .store-mark__green { fill: #0d8a64; }
+[data-theme='light'] .hdr .store-mark__white { fill: #ffffff; stroke: rgba(16, 20, 18, 0.22); stroke-width: 0.7; }
 [data-theme='light'] .btn-icon { box-shadow: inset 0 0 0 1px rgba(16, 20, 18, 0.2); }
 [data-theme='light'] .btn-icon:hover { background: rgba(92, 229, 187, 0.2); box-shadow: inset 0 0 0 1px var(--c-accent-text); }
 

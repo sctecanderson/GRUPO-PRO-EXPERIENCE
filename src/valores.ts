@@ -231,6 +231,7 @@ function renderRest() {
   light.addEventListener('change', (e) => light.classList.toggle('is-on', (e.target as HTMLInputElement).value === 'on'));
 
   $('[data-ftr-contact]').innerHTML = `
+    <li><a href="/#contato">Formulário de contato</a></li>
     <li><a href="${waLink()}" target="_blank" rel="noopener" data-wa-static>WhatsApp ${site.whatsappLabel}</a></li>
     <li><a href="mailto:${site.email}">${site.email}</a></li>
     <li><a href="${site.instagram}" target="_blank" rel="noopener">Instagram</a></li>

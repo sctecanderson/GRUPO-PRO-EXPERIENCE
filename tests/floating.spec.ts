@@ -64,3 +64,75 @@ test('voltar ao topo: aparece após 400px e retorna ao início (animações ativ
     await expect.poll(() => page.evaluate(() => scrollY), { timeout: 4000 }).toBeLessThan(5);
   }
 });
+
+test('assistente: não abre sozinho em #contato nem com campo em foco; dispara ao sair de #contato', async ({ page }) => {
+  await page.clock.install();
+  await page.goto('/');
+  const assist = page.locator('#assistente-pro');
+
+  await page.evaluate(() => document.querySelector('#contato')!.scrollIntoView({ behavior: 'instant', block: 'start' }));
+  await page.clock.runFor(100);
+  await page.clock.fastForward(13000);
+  await expect(assist).toBeHidden();
+
+  await page.locator('#f-nome').focus();
+  await page.clock.fastForward(3000);
+  await expect(assist).toBeHidden();
+
+  await page.evaluate(() => {
+    (document.activeElement as HTMLElement | null)?.blur?.();
+    scrollTo(0, 900);
+  });
+  await page.clock.runFor(100);
+  await page.clock.fastForward(3000);
+  await expect(assist).toBeVisible();
+});
+
+test('assistente: convite automático recolhe ao entrar em #contato sem bloquear o formulário e permite reabertura manual', async ({ page }) => {
+  await page.clock.install();
+  await page.goto('/');
+  const assist = page.locator('#assistente-pro');
+  const toggle = page.locator('[data-assist-toggle]');
+
+  await page.clock.fastForward(12500);
+  await expect(assist).toBeVisible();
+
+  await page.evaluate(() => document.querySelector('#contato')!.scrollIntoView({ behavior: 'instant', block: 'start' }));
+  await page.clock.runFor(100);
+  await expect(assist).toBeHidden();
+  expect(await page.evaluate(() => sessionStorage.getItem('gp-assist'))).not.toBe('closed');
+
+  // formulário e botão de envio ficam livres para clique/toque
+  await page.locator('#f-nome').click({ trial: true });
+  await page.locator('.form button[type="submit"]').click({ trial: true });
+
+  // abertura manual em #contato continua funcionando
+  await page.clock.runFor(100);
+  await toggle.click();
+  await expect(assist).toBeVisible();
+
+  // focar um campo do formulário recolhe o convite sem gravar fechamento permanente
+  await page.locator('#f-nome').focus();
+  await expect(assist).toBeHidden();
+  expect(await page.evaluate(() => sessionStorage.getItem('gp-assist'))).not.toBe('closed');
+});
+
+test('assistente: com convite aberto e rolagem até o footer, permanece dentro da viewport sem cortar sob o header', async ({ page }) => {
+  await page.goto('/');
+  const assist = page.locator('#assistente-pro');
+  const toggle = page.locator('[data-assist-toggle]');
+
+  await page.evaluate(() => scrollTo(0, 900));
+  await toggle.click();
+  await expect(assist).toBeVisible();
+
+  await page.evaluate(() => scrollTo(0, document.documentElement.scrollHeight));
+  await expect(assist).toBeVisible();
+  await expect.poll(async () => {
+    const b = await assist.boundingBox();
+    if (!b) return false;
+    const hdrH = await page.locator('.hdr').evaluate((el) => (el as HTMLElement).offsetHeight);
+    return b.y >= hdrH && b.y >= 0 && b.y + b.height <= page.viewportSize()!.height + 1;
+  }).toBe(true);
+  await expect(page.locator('[data-assist-close]')).toBeInViewport();
+});

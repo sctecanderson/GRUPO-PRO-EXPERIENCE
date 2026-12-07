@@ -75,6 +75,55 @@ test.describe('Entrega 2: galeria, eventos, store, tabela, #SOMOSPRO, contato, f
     await expect(page.locator('[data-row="300"] .row__price')).toHaveText('R$ 3.499,00');
   });
 
+  test('contato: seção original preservada e âncoras (header, menu e rodapé) chegam a #contato', async ({ page }, info) => {
+    await page.goto('/');
+    await page.waitForTimeout(800);
+
+    // posicionamento: #sobre < #contato < footer (sem duplicar seção nem formulário)
+    const order = await page.evaluate(() => [
+      document.querySelector<HTMLElement>('#sobre')!.offsetTop,
+      document.querySelector<HTMLElement>('#contato')!.offsetTop,
+      document.querySelector<HTMLElement>('.ftr')!.offsetTop,
+    ]);
+    expect(order[0]).toBeLessThan(order[1]);
+    expect(order[1]).toBeLessThan(order[2]);
+    await expect(page.locator('#contato')).toHaveCount(1);
+    await expect(page.locator('[data-form]')).toHaveCount(1);
+
+    // visual original preservado: fundo verde principal + título original
+    await expect(page.locator('#contact-title')).toHaveText('Vamos colocar sua marca na rua.');
+    const bg = await page.locator('#contato').evaluate((el) => getComputedStyle(el).backgroundColor);
+    expect(bg).toBe('rgb(92, 229, 187)');
+
+    // links no rodapé apontam para #contato
+    await expect(page.locator('[data-ftr-brands] a[href="#contato"]')).toHaveCount(1);
+    await expect(page.locator('[data-ftr-contact] a[href="#contato"]')).toHaveCount(1);
+
+    // navegação pelo menu (desktop: header nav; mobile: menu completo) chega à seção original
+    if (info.project.name === 'mobile') {
+      await page.locator('[data-menu-btn]').click();
+      await page.waitForTimeout(700);
+      const link = page.locator('[data-menu-nav] a[href="#contato"]');
+      await expect(link).toHaveCount(1);
+      await link.click();
+    } else {
+      const link = page.locator('[data-nav] a[href="#contato"]');
+      await expect(link).toHaveText('Contato');
+      await link.click();
+    }
+    await page.waitForTimeout(1800);
+    const titleBox = await page.locator('#contact-title').boundingBox();
+    expect(titleBox).not.toBeNull();
+    expect(titleBox!.y).toBeGreaterThanOrEqual(0);
+    expect(titleBox!.y).toBeLessThan(400);
+
+    // em /valores/, header, menu e rodapé apontam para /#contato
+    await page.goto('/valores/');
+    await expect(page.locator('[data-nav] a[href="/#contato"]')).toHaveCount(1);
+    await expect(page.locator('[data-menu-nav] a[href="/#contato"]')).toHaveCount(1);
+    await expect(page.locator('[data-ftr-contact] a[href="/#contato"]')).toHaveCount(1);
+  });
+
   test('contato: validação e WhatsApp; voltar ao topo; privacidade', async ({ page, context }) => {
     await page.goto('/');
     await at(page, '#contato', 0);

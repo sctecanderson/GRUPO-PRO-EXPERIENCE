@@ -72,6 +72,7 @@ export function initClosing() {
     `<li><a href="#store">Grupo PRO Store</a></li>`,
     `<li><a href="#portfolio">Portfólio</a></li>`,
     `<li><a href="#sobre">#SOMOSPRO</a></li>`,
+    `<li><a href="#contato">Contato</a></li>`,
   ].join('');
   document.querySelector('[data-ftr-services]')!.innerHTML = services.map((s) => `<li><a href="#servicos">${s.title}</a></li>`).join('');
   document.querySelector('[data-ftr-products]')!.innerHTML = [
@@ -79,6 +80,7 @@ export function initClosing() {
     `<li><a href="#tabela">Tabela comercial</a></li>`,
   ].join('');
   document.querySelector('[data-ftr-contact]')!.innerHTML = `
+    <li><a href="#contato">Formulário de contato</a></li>
     <li><a href="${waLink()}" data-wa-static target="_blank" rel="noopener">WhatsApp ${site.whatsappLabel}</a></li>
     <li><a href="mailto:${site.email}">${site.email}</a></li>
     <li><a href="${site.instagram}" target="_blank" rel="noopener">Instagram</a> · <a href="${site.facebook}" target="_blank" rel="noopener">Facebook</a></li>

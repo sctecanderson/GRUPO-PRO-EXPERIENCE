@@ -14,6 +14,7 @@
 .pro-chat:not([hidden]) { animation: pro-in 340ms var(--ease-out) both; }
 .rm .pro-chat:not([hidden]) { animation: none; }
 body.has-pro-chat .fab { display: none; } /* a janela traz o próprio acesso ao WhatsApp e o botão de fechar */
+body:has(.hdr.is-menu) .pro-chat,
 body:has(.a11y:not([hidden])) .pro-chat { display: none; }
 
 .pro-chat button { font: inherit; color: inherit; cursor: pointer; }

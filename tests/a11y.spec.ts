@@ -39,6 +39,167 @@ test.describe('Acessibilidade', () => {
     expect(r).toEqual([]);
   });
 
+  test('ícones do header: acessibilidade e tema vazados (fill: none), WhatsApp preenchido', async ({ page }) => {
+    const readIcons = () =>
+      page.evaluate(() => {
+        const read = (sel: string) => {
+          const el = document.querySelector(sel);
+          if (!el) return null;
+          const cs = getComputedStyle(el);
+          return { fill: cs.fill, stroke: cs.stroke };
+        };
+        return {
+          a11ySvg: read('[data-a11y-toggle] svg'),
+          a11yOuterCircle: read('[data-a11y-toggle] svg circle:not(.fill)'),
+          a11yHeadCircle: read('[data-a11y-toggle] svg circle.fill'),
+          themeSvg: read('[data-theme-toggle] svg'),
+          themeShape: read('[data-theme-toggle] svg circle, [data-theme-toggle] svg path'),
+          waSvg: read('.hdr__actions a[data-wa] svg'),
+        };
+      });
+
+    await setPrefs(page, { theme: 'dark' });
+    for (const path of ['/', '/valores/']) {
+      await page.goto(path);
+      await expect(page.locator('[data-a11y-toggle] svg')).toBeVisible();
+
+      for (const theme of ['dark', 'light'] as const) {
+        if (theme === 'light') {
+          await page.locator('[data-theme-toggle]').click();
+          await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
+        }
+        const icons = await readIcons();
+        expect(icons.a11ySvg?.fill, `${path} ${theme} a11y svg fill`).toBe('none');
+        expect(icons.a11ySvg?.stroke, `${path} ${theme} a11y svg stroke`).not.toBe('none');
+        expect(icons.a11yOuterCircle?.fill, `${path} ${theme} a11y outer circle fill`).toBe('none');
+        expect(icons.a11yOuterCircle?.stroke, `${path} ${theme} a11y outer circle stroke`).not.toBe('none');
+        expect(icons.a11yHeadCircle?.fill, `${path} ${theme} a11y head circle fill`).not.toBe('none');
+        expect(icons.a11yHeadCircle?.stroke, `${path} ${theme} a11y head circle stroke`).toBe('none');
+        expect(icons.themeSvg?.fill, `${path} ${theme} theme svg fill`).toBe('none');
+        expect(icons.themeSvg?.stroke, `${path} ${theme} theme svg stroke`).not.toBe('none');
+        expect(icons.themeShape?.fill, `${path} ${theme} theme shape fill`).toBe('none');
+        expect(icons.themeShape?.stroke, `${path} ${theme} theme shape stroke`).not.toBe('none');
+        expect(icons.waSvg?.fill, `${path} ${theme} whatsapp svg fill`).not.toBe('none');
+      }
+    }
+  });
+
+  test('botão de tema: exibe MODO ESCURO (lua à direita) e MODO CLARO (sol à esquerda) em 2 linhas por clique e teclado, contraste AA e zero overflow em 375×667', async ({ page }) => {
+    const contrastRatio = () =>
+      page.evaluate(() => {
+        const parse = (c: string) => { const m = c.match(/[\d.]+/g)!.map(Number); return { r: m[0], g: m[1], b: m[2], a: m[3] ?? 1 }; };
+        const lum = (c: { r: number; g: number; b: number }) => {
+          const f = (v: number) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; };
+          return 0.2126 * f(c.r) + 0.7152 * f(c.g) + 0.0722 * f(c.b);
+        };
+        const btn = document.querySelector<HTMLElement>('[data-theme-toggle]')!;
+        const txt = btn.querySelector<HTMLElement>('.hdr__theme-txt')!;
+        const fg = parse(getComputedStyle(txt).color);
+        const bgRaw = parse(getComputedStyle(btn).backgroundColor);
+        const under = document.documentElement.dataset.theme === 'light' ? { r: 240, g: 242, b: 240 } : { r: 11, g: 14, b: 13 };
+        const bg = {
+          r: bgRaw.r * bgRaw.a + under.r * (1 - bgRaw.a),
+          g: bgRaw.g * bgRaw.a + under.g * (1 - bgRaw.a),
+          b: bgRaw.b * bgRaw.a + under.b * (1 - bgRaw.a),
+        };
+        const L1 = lum(fg), L2 = lum(bg);
+        return (Math.max(L1, L2) + 0.05) / (Math.min(L1, L2) + 0.05);
+      });
+
+    const readLayout = () =>
+      page.evaluate(() => {
+        const knob = document.querySelector<HTMLElement>('[data-theme-toggle] .hdr__theme-knob')!.getBoundingClientRect();
+        const label = document.querySelector<HTMLElement>('[data-theme-toggle] .hdr__theme-txt')!.getBoundingClientRect();
+        const l1 = document.querySelector<HTMLElement>('[data-theme-toggle] .hdr__theme-l1')!.getBoundingClientRect();
+        const l2 = document.querySelector<HTMLElement>('[data-theme-toggle] .hdr__theme-l2')!.getBoundingClientRect();
+        return { knobLeft: knob.left, labelLeft: label.left, l1Bottom: l1.bottom, l2Top: l2.top };
+      });
+
+    await setPrefs(page, { theme: 'dark' });
+    await page.goto('/');
+    await page.waitForTimeout(500);
+
+    const btn = page.locator('[data-theme-toggle]');
+    const l1 = btn.locator('.hdr__theme-l1');
+    const l2 = btn.locator('.hdr__theme-l2');
+
+    // Estado inicial: tema escuro -> MODO / ESCURO em 2 linhas + lua à direita + contraste AA
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+    await expect(btn).toHaveAttribute('data-theme-state', 'dark');
+    await expect(btn).toHaveAttribute('aria-label', 'Ativar tema claro');
+    await expect(l1).toHaveText('MODO');
+    await expect(l2).toHaveText('ESCURO');
+    await expect(btn.locator('svg[data-theme-icon="moon"]')).toBeVisible();
+    await expect(btn.locator('svg circle')).toHaveCount(0);
+    const darkLayout = await readLayout();
+    expect(darkLayout.l2Top, 'MODO / ESCURO em 2 linhas').toBeGreaterThanOrEqual(darkLayout.l1Bottom - 1);
+    expect(darkLayout.knobLeft, 'knob à direita no MODO ESCURO').toBeGreaterThan(darkLayout.labelLeft);
+    expect(await contrastRatio(), 'contraste MODO ESCURO').toBeGreaterThanOrEqual(4.5);
+
+    // Alternância por clique: tema claro -> MODO / CLARO em 2 linhas + sol à esquerda + contraste AA
+    await btn.click();
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
+    await expect(btn).toHaveAttribute('data-theme-state', 'light');
+    await expect(btn).toHaveAttribute('aria-label', 'Ativar tema escuro');
+    await expect(l1).toHaveText('MODO');
+    await expect(l2).toHaveText('CLARO');
+    await expect(btn.locator('svg[data-theme-icon="sun"]')).toBeVisible();
+    await expect(btn.locator('svg circle')).toHaveCount(1);
+    await page.waitForTimeout(350); // aguarda deslize horizontal do círculo
+    const lightLayout = await readLayout();
+    expect(lightLayout.l2Top, 'MODO / CLARO em 2 linhas').toBeGreaterThanOrEqual(lightLayout.l1Bottom - 1);
+    expect(lightLayout.knobLeft, 'knob à esquerda no MODO CLARO').toBeLessThan(lightLayout.labelLeft);
+    expect(await contrastRatio(), 'contraste MODO CLARO').toBeGreaterThanOrEqual(4.5);
+
+    // Alternância por teclado (Enter): volta ao escuro e retorna ao claro
+    await btn.focus();
+    await page.keyboard.press('Enter');
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+    await expect(l1).toHaveText('MODO');
+    await expect(l2).toHaveText('ESCURO');
+    await expect(btn.locator('svg[data-theme-icon="moon"]')).toBeVisible();
+    await page.waitForTimeout(350);
+    const darkAfterKey = await readLayout();
+    expect(darkAfterKey.knobLeft, 'knob volta à direita por Enter').toBeGreaterThan(darkAfterKey.labelLeft);
+
+    await page.keyboard.press('Enter');
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
+    await expect(l1).toHaveText('MODO');
+    await expect(l2).toHaveText('CLARO');
+    await expect(btn.locator('svg[data-theme-icon="sun"]')).toBeVisible();
+    await page.waitForTimeout(350);
+    const lightAfterKey = await readLayout();
+    expect(lightAfterKey.knobLeft, 'knob volta à esquerda por Enter').toBeLessThan(lightAfterKey.labelLeft);
+
+    // P2 ícones vazados preservados
+    const svgStyle = await btn.locator('svg').evaluate((el) => {
+      const cs = getComputedStyle(el);
+      return { fill: cs.fill, stroke: cs.stroke };
+    });
+    expect(svgStyle.fill).toBe('none');
+    expect(svgStyle.stroke).not.toBe('none');
+
+    // Zero overflow em 375×667 nos dois temas (inclusive com texto 130% + espaçamento)
+    await page.setViewportSize({ width: 375, height: 667 });
+    for (const theme of ['dark', 'light'] as const) {
+      await setPrefs(page, { theme, text: 3, font: true, spacing: true });
+      await page.goto('/');
+      await page.waitForTimeout(400);
+      const metrics = await page.evaluate(() => {
+        const b = document.querySelector<HTMLElement>('[data-theme-toggle]')!.getBoundingClientRect();
+        const m = document.querySelector<HTMLElement>('[data-menu-btn]')!.getBoundingClientRect();
+        return {
+          overflow: document.documentElement.scrollWidth - innerWidth,
+          btnRight: Math.round(b.right),
+          menuRight: Math.round(m.right),
+        };
+      });
+      expect(metrics.overflow, `overflow 375x667 ${theme}`).toBeLessThanOrEqual(0);
+      expect(metrics.btnRight, `themeBtn dentro da tela ${theme}`).toBeLessThanOrEqual(375);
+      expect(metrics.menuRight, `menuBtn dentro da tela ${theme}`).toBeLessThanOrEqual(375);
+    }
+  });
+
   test('áreas de toque ≥ 24×24 (WCAG 2.5.8)', async ({ page }, info) => {
     test.skip(info.project.name !== 'mobile', 'medido no celular');
     await page.goto('/');

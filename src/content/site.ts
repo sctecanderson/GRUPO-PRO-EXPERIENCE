@@ -25,6 +25,7 @@ export const site = {
     { label: 'Eventos', href: '#eventos' },
     { label: 'Store', href: '#store' },
     { label: 'Sobre', href: '#sobre' },
+    { label: 'Contato', href: '#contato' },
   ],
 };
 

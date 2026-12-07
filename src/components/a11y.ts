@@ -8,8 +8,8 @@ import { applyPrefs, DEFAULTS, readPrefs, savePrefs, systemReduced, TEXT_STEPS, 
  */
 
 const ICON = {
-  sun: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M4.6 4.6l1.6 1.6M17.8 17.8l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.6 19.4l1.6-1.6M17.8 6.2l1.6-1.6"/></svg>',
-  moon: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 14.6A8.6 8.6 0 0 1 9.4 3.5a8.6 8.6 0 1 0 11.1 11.1Z"/></svg>',
+  sun: '<svg viewBox="0 0 24 24" aria-hidden="true" data-theme-icon="sun"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M4.6 4.6l1.6 1.6M17.8 17.8l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.6 19.4l1.6-1.6M17.8 6.2l1.6-1.6"/></svg>',
+  moon: '<svg viewBox="0 0 24 24" aria-hidden="true" data-theme-icon="moon"><path d="M20.5 14.6A8.6 8.6 0 0 1 9.4 3.5a8.6 8.6 0 1 0 11.1 11.1Z"/></svg>',
   // símbolo universal de acessibilidade
   a11y: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="7.2" r="1.5" class="fill"/><path d="M7 9.6l5 1.2 5-1.2M12 10.8v3.4M12 14.2l-2.6 4.4M12 14.2l2.6 4.4"/></svg>',
   close: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>',
@@ -31,8 +31,11 @@ export function initA11y() {
   // ---- botões do header
   const themeBtn = document.createElement('button');
   themeBtn.type = 'button';
-  themeBtn.className = 'btn-icon hdr__tool';
+  themeBtn.className = 'btn-icon hdr__tool hdr__theme';
   themeBtn.dataset.themeToggle = '';
+  themeBtn.innerHTML = '<span class="hdr__theme-knob" aria-hidden="true"></span><span class="hdr__theme-txt"><span class="hdr__theme-l1">MODO</span><span class="hdr__theme-l2"></span></span>';
+  const themeKnob = themeBtn.querySelector<HTMLElement>('.hdr__theme-knob')!;
+  const themeL2 = themeBtn.querySelector<HTMLElement>('.hdr__theme-l2')!;
   const a11yBtn = document.createElement('button');
   a11yBtn.type = 'button';
   a11yBtn.className = 'btn-icon hdr__tool';
@@ -100,9 +103,16 @@ export function initA11y() {
 
   const sync = () => {
     const light = prefs.theme === 'light';
-    themeBtn.innerHTML = light ? ICON.moon : ICON.sun;
+    const nextIcon = light ? 'sun' : 'moon';
+    if (themeKnob.dataset.icon !== nextIcon) {
+      themeKnob.innerHTML = light ? ICON.sun : ICON.moon;
+      themeKnob.dataset.icon = nextIcon;
+    }
+    themeL2.textContent = light ? 'CLARO' : 'ESCURO';
     const action = light ? 'Ativar tema escuro' : 'Ativar tema claro';
     themeBtn.setAttribute('aria-label', action);
+    themeBtn.setAttribute('aria-pressed', String(light));
+    themeBtn.dataset.themeState = light ? 'light' : 'dark';
     themeBtn.dataset.tip = action;
     panel.querySelector('[data-size-out]')!.textContent = `${Math.round(TEXT_STEPS[prefs.text] * 100)}%`;
     panel.querySelector<HTMLButtonElement>('[data-size="-1"]')!.disabled = prefs.text <= 0;

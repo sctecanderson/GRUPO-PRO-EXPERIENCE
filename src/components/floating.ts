@@ -80,6 +80,18 @@ export function initFloating() {
   const assist = root.querySelector<HTMLElement>('.fab__assist')!;
   const toggle = root.querySelector<HTMLButtonElement>('[data-assist-toggle]')!;
   const top = root.querySelector<HTMLButtonElement>('[data-to-top]')!;
+  const hdr = document.querySelector<HTMLElement>('.hdr');
+  const contact = document.querySelector<HTMLElement>('#contato');
+  const footer = document.querySelector<HTMLElement>('footer');
+  let autoOpened = false;
+
+  const contactVisible = () => {
+    if (!contact) return false;
+    const r = contact.getBoundingClientRect();
+    return r.height > 0 && r.top < innerHeight && r.bottom > 0;
+  };
+  const isFormField = (el: Element | null) =>
+    !!el && el.matches('input, select, textarea') && !root.contains(el) && !el.closest('#assistente-chat');
 
   // ---- convite
   const setOpen = (v: boolean, focus = false) => {
@@ -89,15 +101,23 @@ export function initFloating() {
     if (v && focus) assist.querySelector<HTMLElement>(root.classList.contains('is-chat') ? '.fab__frame' : '.fab__start')!.focus({ preventScroll: true });
     update();
   };
-  const close = () => { setOpen(false); session.set('closed'); };
+  const close = () => { autoOpened = false; setOpen(false); session.set('closed'); };
 
   toggle.addEventListener('click', () => {
     const open = assist.hidden === true;
+    autoOpened = false;
     setOpen(open, open);
     if (!open) session.set('closed');
   });
   root.querySelector('[data-assist-close]')!.addEventListener('click', () => { close(); toggle.focus(); });
   assist.addEventListener('keydown', (e) => { if (e.key === 'Escape') { close(); toggle.focus(); } });
+  // ao focar um campo de formulário da página, o convite sai de cima sem impedir reabertura manual
+  document.addEventListener('focusin', (e) => {
+    if (!assist.hidden && !root.classList.contains('is-chat') && isFormField(e.target as Element | null)) {
+      autoOpened = false;
+      setOpen(false);
+    }
+  });
 
   // ---- conversa guiada do Assistente PRO (nunca abre sozinha)
   const start = root.querySelector<HTMLButtonElement>('[data-assist-start]')!;
@@ -111,6 +131,7 @@ export function initFloating() {
     }));
     try {
       const handle = await chat;
+      autoOpened = false;
       session.set('closed'); // o convite automático não volta a aparecer
       setOpen(false);
       handle.open();
@@ -123,6 +144,7 @@ export function initFloating() {
   // ---- chat no site (o Kommo só é carregado a partir deste clique)
   const siteBtn = root.querySelector<HTMLButtonElement>('[data-assist-chat]');
   siteBtn?.addEventListener('click', () => {
+    autoOpened = false;
     const status = root.querySelector<HTMLElement>('.fab__status')!;
     siteBtn.hidden = true;
     assist.querySelector<HTMLElement>('.fab__msg')!.hidden = true;
@@ -139,18 +161,21 @@ export function initFloating() {
       () => { status.hidden = false; status.textContent = 'Não foi possível abrir o chat agora. Fale com a gente pelo WhatsApp.'; });
   });
 
-  // outra camada aberta (menu, acessibilidade, cookies): o convite automático espera
+  // outra camada aberta (menu, acessibilidade, cookies), seção #contato visível ou campo de formulário em foco: o convite automático espera
   const blocked = () =>
     document.querySelector('.hdr.is-menu') !== null ||
     document.querySelector('.a11y:not([hidden])') !== null ||
     document.querySelector('.consent:not([hidden])') !== null ||
-    document.querySelector('dialog[open]') !== null;
+    document.querySelector('dialog[open]') !== null ||
+    contactVisible() ||
+    isFormField(document.activeElement);
 
   if (!session.get()) {
     const tryShow = () => {
       if (session.get()) return;
       if (blocked() || document.hidden) { setTimeout(tryShow, 2500); return; }
       session.set('shown');
+      autoOpened = true;
       setOpen(true); // sem roubar o foco: o visitante continua onde estava
       if (!reducedMotion()) root.classList.add('is-nudge');
     };
@@ -165,11 +190,15 @@ export function initFloating() {
     document.querySelector<HTMLElement>('.hdr__logo')?.focus({ preventScroll: true, focusVisible: false } as FocusOptions);
   });
 
-  // ---- visibilidade do topo e respiro acima do rodapé (nunca cobre o footer)
-  const footer = document.querySelector<HTMLElement>('footer');
+  // ---- visibilidade do topo e respiro acima do rodapé (nunca cobre o footer nem empurra o convite para fora da tela)
   let ticking = false;
   function update() {
     ticking = false;
+    if (autoOpened && !assist.hidden && !root.classList.contains('is-chat') && (contactVisible() || isFormField(document.activeElement))) {
+      autoOpened = false;
+      setOpen(false);
+      return;
+    }
     const show = scrollY > SHOW_AFTER;
     root.classList.toggle('has-top', show);
     top.tabIndex = show ? 0 : -1;
@@ -178,9 +207,13 @@ export function initFloating() {
     // rodapé ocupando boa parte da tela: os botões saem de cena (o rodapé da home já tem o próprio "Topo")
     const tucked = overlap > innerHeight * 0.45 && assist.hidden === true;
     root.classList.toggle('is-tucked', tucked);
-    // com o chat aberto o painel é alto: não sobe junto com o rodapé para não sair da tela
+    // com o chat aberto o painel é alto: não sobe junto com o rodapé; com o convite aberto, limita o deslocamento abaixo do header
     const chatting = root.classList.contains('is-chat') && !assist.hidden;
-    root.style.setProperty('--fab-lift', `${tucked || chatting ? 0 : overlap}px`);
+    const edge = parseFloat(getComputedStyle(root).getPropertyValue('--fab-edge')) || 24;
+    const hdrH = hdr ? hdr.offsetHeight : 0;
+    const maxLift = Math.max(0, innerHeight - edge - root.offsetHeight - hdrH - 16);
+    const lift = tucked || chatting ? 0 : Math.min(overlap, maxLift);
+    root.style.setProperty('--fab-lift', `${lift}px`);
   }
   addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } }, { passive: true });
   addEventListener('resize', update, { passive: true });
