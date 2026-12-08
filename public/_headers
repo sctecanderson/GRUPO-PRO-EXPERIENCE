@@ -1,0 +1,11 @@
+# Cabecalhos de seguranca (Cloudflare Pages). Limite: 2000 caracteres por linha.
+# HSTS curto de proposito: sem includeSubDomains e sem preload.
+# frame-ancestors fica na CSP efetiva, porque e ignorado em Report-Only.
+# A CSP completa so observa (nao bloqueia). O hash e do script de tema inline das 4 paginas:
+# se o script mudar, recalcule o hash.
+/*
+  Strict-Transport-Security: max-age=86400
+  X-Frame-Options: DENY
+  Content-Security-Policy: frame-ancestors 'none'
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=()
+  Content-Security-Policy-Report-Only: default-src 'self'; base-uri 'self'; object-src 'none'; form-action 'self'; script-src 'self' 'sha256-Am08g3J2S68Wf1RCPvgZOkuj+Wkurbc4+KuSB7D/+7Y=' https://www.googletagmanager.com https://www.googleadservices.com https://www.google.com https://googleads.g.doubleclick.net https://*.clarity.ms https://connect.facebook.net; style-src 'self'; style-src-attr 'unsafe-inline'; font-src 'self'; media-src 'self'; img-src 'self' data: https://www.googletagmanager.com https://*.google-analytics.com https://*.google.com https://*.google.com.br https://*.g.doubleclick.net https://www.googleadservices.com https://pagead2.googlesyndication.com https://*.clarity.ms https://c.bing.com https://www.facebook.com https://ad.doubleclick.net https://connect.facebook.net; connect-src 'self' https://www.googletagmanager.com https://*.google-analytics.com https://*.google.com https://*.google.com.br https://*.g.doubleclick.net https://ad.doubleclick.net https://www.googleadservices.com https://pagead2.googlesyndication.com https://*.clarity.ms https://c.bing.com https://connect.facebook.net https://www.facebook.com; frame-src https://www.googletagmanager.com
