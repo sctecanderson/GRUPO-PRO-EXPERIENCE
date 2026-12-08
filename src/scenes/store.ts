@@ -3,7 +3,7 @@ import store from '../content/store.json';
 import { products, categories, type CategoryId } from '../content/products';
 import { picture } from '../lib/media';
 import { waLink } from '../content/site';
-import { storePrices, backdrop as bdModels, blackout, reposicao, type Offer } from '../content/valores';
+import { storePrices, backdrop as bdModels, balcao, balcaoEconomia, blackout, reposicao, type Offer } from '../content/valores';
 import { gsap, reducedMotion } from '../lib/motion';
 
 /*
@@ -144,22 +144,38 @@ export function initStore() {
     .map((l, i) => `<button type="button" role="tab" class="tab" id="tab-${l.id}" aria-controls="pricing-panel" aria-selected="${i === 0}" tabindex="${i === 0 ? 0 : -1}" data-line="${l.id}">${l.label}</button>`)
     .join('');
 
-  // preço à vista por linha e tamanho (fonte única: valores.ts); combo sem valor fechado → sob consulta
+  // preço à vista por linha e tamanho (fonte única: valores.ts); combo = Backdrop PRO + Balcão PRO no combo (sem duplo desconto)
   const offers: Record<string, (id: string) => Offer | undefined> = {
     backdrop: (id) => bdModels.find((m) => m.id === id)?.offer,
     blackout: (id) => blackout[id as keyof typeof blackout],
     tecido: (id) => reposicao[id as keyof typeof reposicao],
   };
-  const priceOf = (l: Line, id: string): number | null => offers[l.id]?.(id)?.avista ?? null;
+  const backdropPriceOf = (id: string): number | null => bdModels.find((m) => m.id === id)?.offer.avista ?? null;
+  const priceOf = (l: Line, id: string): number | null => {
+    if (l.id === 'combo') {
+      const bd = backdropPriceOf(id);
+      return bd !== null ? bd + balcao.combo.avista : null;
+    }
+    return offers[l.id]?.(id)?.avista ?? null;
+  };
 
   const render = () => {
     const size = pricing.sizes.find((s) => s.id === sizeId)!;
     const price = priceOf(line, sizeId);
+    const bdPrice = line.id === 'combo' ? backdropPriceOf(sizeId) : null;
     const area = ((size.width * size.height) / 10000).toLocaleString('pt-BR', { maximumFractionDigits: 2 });
     const msg = `Olá! Vim pelo site e quero um orçamento: ${line.title} ${size.width} × ${size.height} cm, quantidade ${qty}.`;
     const specs = 'specs' in line && line.specs ? `<dl class="quote__specs">${(line.specs as string[][]).map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>` : '';
+    const comboBreakdown = line.id === 'combo' && bdPrice !== null && price !== null
+      ? `<dl class="quote__breakdown" data-combo-breakdown>
+          <div><dt>Backdrop PRO ${size.id}</dt><dd>${brl.format(bdPrice)}</dd></div>
+          <div><dt>Balcão PRO (no combo)</dt><dd>${brl.format(balcao.combo.avista)}</dd></div>
+          <div class="quote__breakdown-total"><dt>Total do combo à vista</dt><dd>${brl.format(price)}</dd></div>
+        </dl>
+        <p class="quote__save" data-combo-save>Economia de ${brl.format(balcaoEconomia)} no balcão (avulso ${brl.format(balcao.avulso.avista)})${qty > 1 ? ` · Economia total: ${brl.format(balcaoEconomia * qty)}` : ''}</p>`
+      : '';
     const priceHtml = price !== null
-      ? `<p class="quote__price">${brl.format(price)} <small>por ${line.unit}</small></p><p class="quote__total">Total: ${brl.format(price * qty)}</p>`
+      ? `${comboBreakdown}<p class="quote__price">${brl.format(price)} <small>por ${line.unit}${line.id === 'combo' ? ' à vista' : ''}</small></p><p class="quote__total">${line.id === 'combo' ? 'Total à vista' : 'Total'}: ${brl.format(price * qty)}</p>`
       : `<p class="quote__price quote__price--ask">Valor sob consulta</p><p class="quote__total">Receba a proposta com valores, prazo e frete para o seu CEP.</p>`;
     const conditions = pricing.conditions.published && pricing.conditions.items.length
       ? `<ul class="quote__cond">${(pricing.conditions.items as string[]).map((c) => `<li>${c}</li>`).join('')}</ul>` : '';

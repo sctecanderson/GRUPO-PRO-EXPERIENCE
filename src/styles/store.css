@@ -122,6 +122,19 @@
 .quote__price small { font-size: 0.85rem; font-weight: 500; color: #59615e; }
 .quote__price--ask { font-size: 1.3rem; }
 .quote__total { font-size: 0.85rem; color: #59615e; }
+.quote__breakdown {
+  margin: 0; padding: 12px 14px; border-radius: 12px; background: rgba(12, 14, 13, 0.04);
+  display: grid; gap: 6px; font-size: 0.86rem;
+}
+.quote__breakdown div { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+.quote__breakdown dt { color: #3d4542; }
+.quote__breakdown dd { margin: 0; font-weight: 600; font-variant-numeric: tabular-nums; color: #0c0e0d; }
+.quote__breakdown-total { padding-top: 6px; border-top: 1px solid rgba(12, 14, 13, 0.12); }
+.quote__breakdown-total dt, .quote__breakdown-total dd { font-weight: 700; color: #0c0e0d; }
+.quote__save {
+  margin: 0; padding: 7px 12px; border-radius: 999px; width: fit-content;
+  background: rgba(92, 229, 187, 0.22); color: #0a523b; font-size: 0.8rem; font-weight: 650; line-height: 1.3;
+}
 .quote__cta { width: 100%; }
 
 @media (max-width: 1199px) { .products { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
