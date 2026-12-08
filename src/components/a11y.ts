@@ -1,5 +1,6 @@
 import { ScrollTrigger } from '../lib/motion';
 import { applyPrefs, DEFAULTS, readPrefs, savePrefs, systemReduced, TEXT_STEPS, type Prefs } from '../lib/prefs';
+import { initSound, playSound, setSoundEnabled } from '../lib/sound';
 
 /*
  * Header: alternância de tema (sol/lua) e painel de acessibilidade.
@@ -12,6 +13,8 @@ const ICON = {
   moon: '<svg viewBox="0 0 24 24" aria-hidden="true" data-theme-icon="moon"><path d="M20.5 14.6A8.6 8.6 0 0 1 9.4 3.5a8.6 8.6 0 1 0 11.1 11.1Z"/></svg>',
   // símbolo universal de acessibilidade
   a11y: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="7.2" r="1.5" class="fill"/><path d="M7 9.6l5 1.2 5-1.2M12 10.8v3.4M12 14.2l-2.6 4.4M12 14.2l2.6 4.4"/></svg>',
+  soundOn: '<svg viewBox="0 0 24 24" aria-hidden="true" data-sound-icon="on"><path d="M11 5.5 6.8 9H3.8a.8.8 0 0 0-.8.8v4.4a.8.8 0 0 0 .8.8h3l4.2 3.5V5.5Z"/><path d="M15.4 8.8a4.6 4.6 0 0 1 0 6.4"/><path d="M18.2 6.2a8.2 8.2 0 0 1 0 11.6"/></svg>',
+  soundOff: '<svg viewBox="0 0 24 24" aria-hidden="true" data-sound-icon="off"><path d="M11 5.5 6.8 9H3.8a.8.8 0 0 0-.8.8v4.4a.8.8 0 0 0 .8.8h3l4.2 3.5V5.5Z"/><path d="m15.5 9.5 5 5M20.5 9.5l-5 5"/></svg>',
   close: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>',
 };
 
@@ -27,6 +30,7 @@ export function initA11y() {
   const actions = document.querySelector<HTMLElement>('.hdr__actions');
   if (!actions) return;
   let prefs = readPrefs();
+  initSound(prefs.sound);
 
   // ---- botões do header
   const themeBtn = document.createElement('button');
@@ -36,6 +40,11 @@ export function initA11y() {
   themeBtn.innerHTML = '<span class="hdr__theme-knob" aria-hidden="true"></span><span class="hdr__theme-txt"><span class="hdr__theme-l1">MODO</span><span class="hdr__theme-l2"></span></span>';
   const themeKnob = themeBtn.querySelector<HTMLElement>('.hdr__theme-knob')!;
   const themeL2 = themeBtn.querySelector<HTMLElement>('.hdr__theme-l2')!;
+  const soundBtn = document.createElement('button');
+  soundBtn.type = 'button';
+  soundBtn.className = 'btn-icon hdr__tool hdr__sound';
+  soundBtn.dataset.soundToggle = '';
+  soundBtn.setAttribute('aria-pressed', 'false');
   const a11yBtn = document.createElement('button');
   a11yBtn.type = 'button';
   a11yBtn.className = 'btn-icon hdr__tool';
@@ -45,7 +54,7 @@ export function initA11y() {
   a11yBtn.setAttribute('aria-label', 'Acessibilidade');
   a11yBtn.dataset.tip = 'Acessibilidade';
   a11yBtn.innerHTML = ICON.a11y;
-  actions.prepend(themeBtn, a11yBtn);
+  actions.prepend(themeBtn, a11yBtn, soundBtn);
 
   // ---- painel
   const panel = document.createElement('div');
@@ -54,6 +63,7 @@ export function initA11y() {
   panel.setAttribute('role', 'dialog');
   panel.setAttribute('aria-modal', 'false');
   panel.setAttribute('aria-labelledby', 'a11y-title');
+  panel.setAttribute('data-lenis-prevent', '');
   panel.hidden = true;
   const toggle = (t: (typeof TOGGLES)[number]) =>
     `<button type="button" class="a11y__opt" data-pref="${t.key}" aria-pressed="false"><span><b>${t.label}</b><small>${t.hint}</small></span><i aria-hidden="true"></i></button>`;
@@ -114,6 +124,16 @@ export function initA11y() {
     themeBtn.setAttribute('aria-pressed', String(light));
     themeBtn.dataset.themeState = light ? 'light' : 'dark';
     themeBtn.dataset.tip = action;
+    const soundOn = prefs.sound === true;
+    const nextSoundIcon = soundOn ? 'on' : 'off';
+    if (soundBtn.dataset.icon !== nextSoundIcon) {
+      soundBtn.innerHTML = soundOn ? ICON.soundOn : ICON.soundOff;
+      soundBtn.dataset.icon = nextSoundIcon;
+    }
+    const soundAction = soundOn ? 'Desativar sons de interface' : 'Ativar sons de interface';
+    soundBtn.setAttribute('aria-label', soundAction);
+    soundBtn.setAttribute('aria-pressed', String(soundOn));
+    soundBtn.dataset.tip = soundAction;
     panel.querySelector('[data-size-out]')!.textContent = `${Math.round(TEXT_STEPS[prefs.text] * 100)}%`;
     panel.querySelector<HTMLButtonElement>('[data-size="-1"]')!.disabled = prefs.text <= 0;
     panel.querySelector<HTMLButtonElement>('[data-size="1"]')!.disabled = prefs.text >= TEXT_STEPS.length - 1;
@@ -130,6 +150,7 @@ export function initA11y() {
     prefs = next;
     savePrefs(prefs);
     applyPrefs(prefs);
+    setSoundEnabled(prefs.sound);
     sync();
     say(msg);
     if (layout) relayout();
@@ -172,8 +193,24 @@ export function initA11y() {
     } else if (focusBtn) a11yBtn.focus();
   };
 
+  const toggleSound = () => {
+    const on = !prefs.sound;
+    commit({ ...prefs, sound: on }, on ? 'Sons de interface ativados' : 'Sons de interface desativados');
+    if (on) playSound('click');
+  };
+
   themeBtn.addEventListener('click', () => setTheme(prefs.theme === 'light' ? 'dark' : 'light'));
+  soundBtn.addEventListener('click', toggleSound);
   a11yBtn.addEventListener('click', () => setOpen(!open));
+  // contém a rolagem dentro do painel sem vazar para a página ao fundo (mouse, trackpad e Lenis)
+  panel.addEventListener('wheel', (e) => {
+    e.stopPropagation();
+    const atTop = panel.scrollTop <= 0 && e.deltaY < 0;
+    const atBottom = panel.scrollTop + panel.clientHeight >= panel.scrollHeight - 1 && e.deltaY > 0;
+    if (atTop || atBottom || panel.scrollHeight <= panel.clientHeight) {
+      e.preventDefault();
+    }
+  }, { passive: false });
   panel.addEventListener('click', (e) => {
     const t = e.target as HTMLElement;
     if (t.closest('[data-a11y-close]')) return setOpen(false, true);
@@ -196,7 +233,7 @@ export function initA11y() {
     if (mo) return setMotion(mo.dataset.motionSet as Prefs['motion']);
     if (t.closest('[data-a11y-restore]')) {
       const motionChanged = prefs.motion !== DEFAULTS.motion;
-      commit({ theme: prefs.theme, text: 1, font: false, spacing: false, contrast: false, links: false, cursor: false, motion: prefs.motion }, 'Preferências restauradas', true);
+      commit({ theme: prefs.theme, text: 1, font: false, spacing: false, contrast: false, links: false, cursor: false, motion: prefs.motion, sound: DEFAULTS.sound }, 'Preferências restauradas', true);
       if (motionChanged) setMotion(DEFAULTS.motion);
     }
   });

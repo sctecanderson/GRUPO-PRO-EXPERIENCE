@@ -39,7 +39,7 @@ test.describe('Acessibilidade', () => {
     expect(r).toEqual([]);
   });
 
-  test('ícones do header: acessibilidade e tema vazados (fill: none), WhatsApp preenchido', async ({ page }) => {
+  test('ícones do header: acessibilidade, tema e som vazados (fill: none), sem WhatsApp duplicado no topo', async ({ page }) => {
     const readIcons = () =>
       page.evaluate(() => {
         const read = (sel: string) => {
@@ -54,7 +54,9 @@ test.describe('Acessibilidade', () => {
           a11yHeadCircle: read('[data-a11y-toggle] svg circle.fill'),
           themeSvg: read('[data-theme-toggle] svg'),
           themeShape: read('[data-theme-toggle] svg circle, [data-theme-toggle] svg path'),
-          waSvg: read('.hdr__actions a[data-wa] svg'),
+          soundSvg: read('[data-sound-toggle] svg'),
+          soundPath: read('[data-sound-toggle] svg path'),
+          headerWaCount: document.querySelectorAll('.hdr__actions a[data-wa]').length,
         };
       });
 
@@ -79,7 +81,10 @@ test.describe('Acessibilidade', () => {
         expect(icons.themeSvg?.stroke, `${path} ${theme} theme svg stroke`).not.toBe('none');
         expect(icons.themeShape?.fill, `${path} ${theme} theme shape fill`).toBe('none');
         expect(icons.themeShape?.stroke, `${path} ${theme} theme shape stroke`).not.toBe('none');
-        expect(icons.waSvg?.fill, `${path} ${theme} whatsapp svg fill`).not.toBe('none');
+        expect(icons.soundSvg?.fill, `${path} ${theme} sound svg fill`).toBe('none');
+        expect(icons.soundSvg?.stroke, `${path} ${theme} sound svg stroke`).not.toBe('none');
+        expect(icons.soundPath?.fill, `${path} ${theme} sound path fill`).toBe('none');
+        expect(icons.headerWaCount, `${path} ${theme} sem atalho WhatsApp no topo`).toBe(0);
       }
     }
   });

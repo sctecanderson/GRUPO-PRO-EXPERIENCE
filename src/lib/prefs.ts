@@ -17,11 +17,12 @@ export interface Prefs {
   links: boolean;
   cursor: boolean;
   motion: 'auto' | 'on' | 'off';
+  sound: boolean; // feedback sonoro sutil de interface (ativado por padrão; respeita escolha do visitante)
 }
 
 export const KEY = 'gp-prefs';
 export const TEXT_STEPS = [0.9, 1, 1.15, 1.3];
-export const DEFAULTS: Prefs = { theme: 'dark', text: 1, font: false, spacing: false, contrast: false, links: false, cursor: false, motion: 'on' };
+export const DEFAULTS: Prefs = { theme: 'dark', text: 1, font: false, spacing: false, contrast: false, links: false, cursor: false, motion: 'on', sound: true };
 
 export function readPrefs(): Prefs {
   try {
