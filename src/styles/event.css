@@ -58,6 +58,8 @@
 /* o produto nunca sai da coluna central */
 .event__rig { min-width: 0; overflow: visible; }
 .event__ctas { grid-column: 1; grid-row: 2; display: flex; gap: 10px; flex-wrap: wrap; align-self: end; }
+.event__video { letter-spacing: 0.02em; }
+.event__video-play { font-size: 0.8em; line-height: 1; }
 
 @media (max-width: 1080px) and (min-width: 768px) {
   .event__stage { grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr); }
@@ -74,14 +76,14 @@
   .size { height: 36px; min-width: 0; flex: 1; padding: 0 6px; font-size: 0.85rem; }
   .size small { display: none; }
   .event__measure { font-size: 0.75rem; }
-  .event__rig { grid-row: auto; min-height: 30svh; padding-bottom: 3svh; align-items: flex-end; }
+  .event__rig { grid-row: auto; min-height: 28svh; padding-bottom: 2.5svh; align-items: flex-end; }
   .event__floor { bottom: 2svh; }
-  .event__aside { grid-column: auto; grid-row: auto; gap: 10px; }
+  .event__ctas { grid-column: auto; grid-row: 3; justify-content: center; }
+  .event__ctas .btn { --h: 46px; flex: 0 1 auto; min-width: min(260px, 100%); padding: 0 24px; font-size: 0.875rem; white-space: nowrap; }
+  .event__aside { grid-column: auto; grid-row: 4; gap: 10px; }
   .event__specs { display: flex; gap: 16px; overflow-x: auto; border: 0; scrollbar-width: none; }
   .event__specs li { flex: none; border: 0; padding: 0; }
   .event__thumbs { grid-template-columns: repeat(3, 64px); gap: 8px; }
-  .event__ctas { grid-row: auto; }
-  .event__ctas .btn { flex: 1; }
 }
 .rm .event { height: auto; }
 .rm .event__stage { position: relative; min-height: 100vh; }
@@ -107,9 +109,8 @@
   .size small { display: none; }
   .event__ctas .btn { --h: 42px; padding: 0 16px; font-size: 0.875rem; }
 }
-/* celulares baixos: "Ver montagem" vira botão redondo só com o ícone, na mesma linha */
+/* celulares baixos: mantém VEJA COMO MONTAR centralizado, legível e em destaque */
 @media (max-width: 767px) and (max-height: 700px) {
-  .event__ctas { flex-wrap: nowrap; }
-  .event__video { flex: 0 0 48px !important; width: 48px; padding: 0; }
-  .event__video-txt { display: none; }
+  .event__ctas { justify-content: center; }
+  .event__ctas .btn { --h: 42px; padding: 0 20px; font-size: 0.84rem; }
 }

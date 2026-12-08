@@ -30,8 +30,8 @@ export function initHeader() {
   const contactLink = links.find((l) => l.label === 'Contato') ?? { label: 'Contato', href: `${base}#contato` };
   menuNav.innerHTML = [...coreLinks, { label: 'Valores', href: onValores ? '#backdrop' : '/valores/' }, contactLink]
     .map((l, i) => (isStore(l)
-      ? `<a class="menu__store" href="${l.href}" style="transition-delay:${120 + i * 50}ms"><small>0${i + 1}</small>STORE</a>`
-      : `<a href="${l.href}" style="transition-delay:${120 + i * 50}ms"><small>0${i + 1}</small>${l.label}</a>`))
+      ? `<a class="menu__store" href="${l.href}" style="transition-delay:${40 + i * 28}ms"><small>0${i + 1}</small>STORE</a>`
+      : `<a href="${l.href}" style="transition-delay:${40 + i * 28}ms"><small>0${i + 1}</small>${l.label}</a>`))
     .join('');
 
   const brandItems = site.brands.map((b) => `<li style="--c:${b.color}"><b>${b.name}</b><span>${b.area}</span></li>`).join('');
@@ -85,10 +85,16 @@ export function initHeader() {
     if (!a) return;
     const id = a.getAttribute('href')!;
     const target = id.length > 1 ? document.querySelector<HTMLElement>(id) : null;
-    if (open) setOpen(false);
+    const wasOpen = open;
+    if (wasOpen) setOpen(false);
     if (!target) return;
     e.preventDefault();
-    scrollToTarget(target);
+    if (wasOpen) {
+      // aguarda restauração de body.overflow e main.inert antes de iniciar a rolagem
+      requestAnimationFrame(() => requestAnimationFrame(() => scrollToTarget(target)));
+    } else {
+      scrollToTarget(target);
+    }
   });
 
   // Esconde ao descer, mostra ao subir

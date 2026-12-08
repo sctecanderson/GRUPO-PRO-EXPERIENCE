@@ -11,12 +11,13 @@
   opacity: 1; transition: opacity 320ms ease;
 }
 .hdr.is-solid::before { background: rgba(11, 13, 12, 0.92); }
+.hdr.is-menu { z-index: 100; }
 .hdr.is-hidden { transform: translateY(-110%); }
 .hdr.is-hidden:focus-within { transform: none; } /* foco pelo teclado traz o header de volta */
 .hdr__logo img { width: auto; height: 30px; }
-.hdr__nav { display: flex; align-items: center; gap: 4px; }
+.hdr__nav { display: flex; align-items: center; justify-content: center; gap: 4px; }
 .hdr__nav a {
-  position: relative; padding: 8px 14px; font-size: 0.875rem; font-weight: 500; color: rgba(244, 246, 245, 0.78);
+  position: relative; padding: 8px 12px; font-size: 0.875rem; font-weight: 500; white-space: nowrap; color: rgba(244, 246, 245, 0.78);
   transition: color var(--dur-fast) ease;
 }
 .hdr__nav a::after {
@@ -70,7 +71,7 @@
   clip-path: inset(0 0 100% 0); transition: clip-path 700ms var(--ease-in-out);
   overflow-y: auto;
 }
-.menu.is-open { clip-path: inset(0 0 0 0); }
+.menu.is-open { z-index: 95; clip-path: inset(0 0 0 0); }
 .menu__inner {
   min-height: 100%; padding: calc(var(--hdr-h) + 6vh) var(--gutter) 48px;
   display: grid; grid-template-columns: 1.4fr 1fr; gap: 6vw; align-items: end;
@@ -80,8 +81,8 @@
   display: flex; align-items: baseline; gap: 18px;
   font-family: var(--f-display); font-weight: 800; font-stretch: 115%; text-transform: uppercase;
   font-size: clamp(2.4rem, 6.4vw, 6rem); line-height: 1; letter-spacing: -0.02em; padding-block: 0.06em;
-  color: var(--white); transform: translateY(40%); opacity: 0;
-  transition: color var(--dur-fast) ease, transform 800ms var(--ease-out), opacity 600ms ease;
+  color: var(--white); transform: translateY(24%); opacity: 0;
+  transition: color var(--dur-fast) ease, transform 420ms var(--ease-out), opacity 280ms ease;
 }
 .menu__nav a small { font-family: var(--f-body); font-size: 0.8rem; font-weight: 500; letter-spacing: 0; text-transform: none; color: var(--mute); }
 .menu__nav a:hover { color: var(--pro); }
@@ -96,7 +97,13 @@
 .menu__contact { display: flex; flex-direction: column; gap: 4px; font-size: 0.95rem; }
 .menu__contact a:hover { color: var(--pro); }
 
-@media (max-width: 1080px) {
+@media (max-width: 1320px) {
+  .hdr { gap: 16px; }
+  .hdr__nav { gap: 2px; }
+  .hdr__nav a { padding: 8px 9px; font-size: 0.84rem; }
+  .hdr__nav a.hdr__store { padding: 4px 10px 6px; }
+}
+@media (max-width: 1160px) {
   .hdr { grid-template-columns: 1fr auto; }
   .hdr__nav { display: none; }
 }

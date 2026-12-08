@@ -1,5 +1,5 @@
 import pricing from '../content/pricing.json';
-import { gsap, reducedMotion } from '../lib/motion';
+import { gsap, isMobile, reducedMotion } from '../lib/motion';
 import { prepareRegistro } from '../lib/registro';
 import { openLightbox } from './gallery';
 import { picture } from '../lib/media';
@@ -138,7 +138,7 @@ export function initEvent() {
 
   const tl = gsap.timeline({
     defaults: { ease: 'none' },
-    scrollTrigger: { trigger: sec, start: 'top top', end: 'bottom bottom', scrub: 0.6, invalidateOnRefresh: true, onRefresh: draw },
+    scrollTrigger: { trigger: sec, start: 'top top', end: 'bottom bottom', scrub: isMobile() ? 0.85 : 0.6, invalidateOnRefresh: true, onRefresh: draw },
   });
   lines.forEach((line, i) => {
     const [c, m] = ghosts[i];
@@ -152,11 +152,11 @@ export function initEvent() {
   const outro = sec.querySelectorAll('[data-event-ctas]');
   gsap.set([intro, specs, outro], { opacity: 0, y: 22 });
   tl.to(intro, { opacity: 1, y: 0, duration: 0.06, stagger: 0.02 }, 0.03)
+    .to(outro, { opacity: 1, y: 0, duration: 0.07, ease: 'power2.out' }, 0.06)
     .to(st, { open: 1, duration: 0.4, ease: 'power2.inOut', onUpdate: draw }, 0.1)
     .to(st, { lock: 1, duration: 0.1, onUpdate: draw }, 0.5)
     .to(st, { fab: 1, duration: 0.22, ease: 'power1.inOut', onUpdate: draw }, 0.62)
     .to(specs, { opacity: 1, y: 0, duration: 0.06, stagger: 0.025 }, 0.72)
-    .to(outro, { opacity: 1, y: 0, duration: 0.08 }, 0.82)
     .to({}, { duration: 0.06 });
 
   addEventListener('resize', draw);

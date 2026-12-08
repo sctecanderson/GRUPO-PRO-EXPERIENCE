@@ -20,10 +20,11 @@ export const site = {
     { name: 'ProView', area: 'Fachadas e letreiros', color: '#FF5954' },
   ],
   nav: [
+    { label: 'Início', href: '#inicio' },
     { label: 'Serviços', href: '#servicos' },
     { label: 'Portfólio', href: '#portfolio' },
-    { label: 'Eventos', href: '#eventos' },
     { label: 'Store', href: '#store' },
+    { label: 'Eventos', href: '#eventos' },
     { label: 'Sobre', href: '#sobre' },
     { label: 'Contato', href: '#contato' },
   ],
