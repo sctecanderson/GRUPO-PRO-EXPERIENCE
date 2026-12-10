@@ -59,7 +59,7 @@
 /* Footer */
 .ftr { background: radial-gradient(ellipse 60% 50% at 0% 0%, rgba(92, 229, 187, 0.06), rgba(92, 229, 187, 0) 70%), #080b0a; color: rgba(244, 246, 245, 0.75); padding: var(--sec-y) var(--gutter) 36px; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-.ftr__top { display: grid; grid-template-columns: 1.4fr repeat(4, 1fr); gap: 40px 3vw; padding-bottom: 8vh; border-bottom: 1px solid var(--line); }
+.ftr__top { display: grid; grid-template-columns: 1.35fr repeat(3, 1fr) 1.25fr; gap: 40px 3vw; padding-bottom: 8vh; border-bottom: 1px solid var(--line); }
 .ftr__brand { display: flex; flex-direction: column; gap: 20px; }
 .ftr__brand img { width: 180px; height: auto; }
 .ftr__brand p { font-size: 0.9rem; max-width: 36ch; }
@@ -70,6 +70,18 @@
 .ftr__col small { color: var(--mute); font-size: 0.78rem; }
 .ftr__dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--c); margin-right: 8px; }
 .ftr__addr { color: var(--mute); }
+
+/* Cartão discreto de localização (arte otimizada local; Google Maps abre apenas ao clicar) */
+.ftr__loc-wrap { margin-top: 14px; }
+.ftr-loc {
+  display: block; width: 100%; max-width: 268px; border-radius: 11px; overflow: hidden;
+  background: transparent;
+  box-shadow: 0 10px 24px -16px rgba(92, 229, 187, 0.24);
+  transition: transform var(--dur-fast) var(--ease-out), box-shadow var(--dur-fast) ease;
+}
+.ftr-loc:hover { transform: translateY(-2px); box-shadow: 0 18px 42px -14px rgba(92, 229, 187, 0.45); }
+.ftr-loc:focus-visible { outline: 2px solid var(--pro); outline-offset: 3px; }
+.ftr-loc__img { display: block; width: 100%; height: auto; }
 .ftr__bottom { display: flex; align-items: center; gap: 28px; padding-top: 28px; flex-wrap: wrap; }
 .ftr__legal { font-size: 0.8rem; color: var(--mute); flex: 1; min-width: 260px; }
 .ftr__link { font-size: 0.85rem; border-bottom: 1px solid var(--line); }
@@ -107,6 +119,7 @@
   .about__ph--team { width: 78% !important; align-self: center; margin-bottom: 0; }
   .form { grid-template-columns: 1fr; padding: 20px; }
   .ftr__top { grid-template-columns: 1fr; }
+  .ftr-loc { max-width: 280px; }
   .contact__list li { grid-template-columns: 1fr; gap: 2px; }
   .contact { --footer-lap: 22px; --agent-w: 74vw; padding-bottom: var(--footer-lap); display: flex; flex-direction: column; }
   .contact__inner { padding-right: 0; }

@@ -108,6 +108,8 @@ html[data-theme='light'] { scrollbar-color: #c3cac7 #f0f2f0; }
 }
 [data-theme='light'] .ftr__col ul { color: #2d3431; }
 [data-theme='light'] .ftr__col a:hover { color: var(--c-accent-text); }
+[data-theme='light'] .ftr-loc { box-shadow: 0 14px 28px -18px rgba(11, 14, 13, 0.45); }
+[data-theme='light'] .ftr-loc:hover { box-shadow: 0 18px 34px -14px rgba(10, 107, 77, 0.35); }
 
 /* privacidade e 404 */
 [data-theme='light'] .legal p { color: #3c4441; }

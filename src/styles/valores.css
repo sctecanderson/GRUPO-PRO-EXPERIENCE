@@ -273,7 +273,8 @@
 /* ---------- rodapé enxuto ---------- */
 .vl-ftr { padding-top: 56px; }
 .vl-ftr__top { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 24px 40px; padding-bottom: 32px; border-bottom: 1px solid var(--line); }
-.vl-ftr__contact { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px 28px; font-size: 0.9rem; }
+.vl-ftr__contact { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px 28px; font-size: 0.9rem; flex: 1 1 280px; }
+.vl-ftr__loc { margin-top: 0; flex: 0 0 auto; width: min(100%, 268px); }
 .vl-ftr__contact a:hover { color: var(--pro); }
 [data-theme='light'] .vl-ftr__contact a:hover { color: var(--c-accent-text); }
 

@@ -3,6 +3,7 @@ import { services } from '../content/services';
 import { products } from '../content/products';
 import { gsap, reducedMotion, getLenis } from '../lib/motion';
 import { registroTimeline } from '../lib/registro';
+import { locationCardHtml } from '../components/location-card';
 
 /* #SOMOSPRO, contato (formulário → WhatsApp, nada é armazenado) e footer com o Banner Roll-up de voltar ao topo. */
 
@@ -85,6 +86,8 @@ export function initClosing() {
     <li><a href="mailto:${site.email}">${site.email}</a></li>
     <li><a href="${site.instagram}" target="_blank" rel="noopener">Instagram</a> · <a href="${site.facebook}" target="_blank" rel="noopener">Facebook</a></li>
     <li class="ftr__addr">${site.address}</li>`;
+  const mapSlot = document.querySelector<HTMLElement>('[data-ftr-map]');
+  if (mapSlot) mapSlot.innerHTML = locationCardHtml();
   document.querySelector('[data-ftr-legal]')!.textContent =
     `© ${new Date().getFullYear()} Grupo PRO Comunicação. ${RAZAO} · CNPJ ${CNPJ}. Todos os direitos reservados.`;
 

@@ -15,6 +15,7 @@ export const site = {
   instagram: 'https://www.instagram.com/grupoprocomunicacao/',
   facebook: 'https://www.facebook.com/Grupoprocomunicacao/',
   address: 'Rua José Laércio Gonzaga, 120 · Galpão 01 e 02 · Centro · Brusque/SC',
+  mapsUrl: 'https://www.google.com/maps/place/Proprint+Comunica%C3%A7%C3%A3o+Visual+-+GRUPO+PRO+COMUNICA%C3%87%C3%83O/@-27.099001,-48.9082472,17z/data=!3m1!4b1!4m6!3m5!1s0x94df47f033c66395:0x4a1cefc22d0f5009!8m2!3d-27.099001!4d-48.9082472!16s%2Fg%2F11c1vknf4n',
   brands: [
     { name: 'ProPrint', area: 'Impressão digital', color: '#FF7B32' },
     { name: 'ProView', area: 'Fachadas e letreiros', color: '#FF5954' },

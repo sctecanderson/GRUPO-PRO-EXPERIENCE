@@ -185,10 +185,11 @@ html:not(.rm) .btn-icon.hdr__tool.hdr__theme .hdr__theme-knob {
 .a11y-contrast :focus-visible { outline-width: 3px; outline-offset: 3px; }
 
 /* destacar links */
-.a11y-links body a:not(.btn):not(.btn-icon):not(.hdr__logo):not(.cat) {
+.a11y-links body a:not(.btn):not(.btn-icon):not(.hdr__logo):not(.cat):not(.ftr-loc) {
   text-decoration: underline !important; text-decoration-thickness: 2px !important; text-underline-offset: 0.2em;
   background-color: rgba(92, 229, 187, 0.18); border-radius: 2px;
 }
+.a11y-links .ftr-loc { box-shadow: 0 0 0 2px var(--pro), 0 0 0 4px rgba(92, 229, 187, 0.3); }
 .a11y-links body a.btn { box-shadow: 0 0 0 2px var(--pro), 0 0 0 4px rgba(92, 229, 187, 0.3); }
 
 /* cursor ampliado (SVG embutido, sem arquivos externos) */

@@ -19,6 +19,7 @@ import { initAnalytics } from './lib/analytics';
 import { initAttribution } from './lib/attribution';
 import { picture } from './lib/media';
 import { site, waLink } from './content/site';
+import { locationCardHtml } from './components/location-card';
 import pricing from './content/pricing.json';
 import { products } from './content/products';
 import {
@@ -236,6 +237,8 @@ function renderRest() {
     <li><a href="mailto:${site.email}">${site.email}</a></li>
     <li><a href="${site.instagram}" target="_blank" rel="noopener">Instagram</a></li>
     <li class="ftr__addr">${site.address}</li>`;
+  const mapSlot = document.querySelector<HTMLElement>('[data-ftr-map]');
+  if (mapSlot) mapSlot.innerHTML = locationCardHtml();
   $('[data-ftr-legal]').textContent = `© ${new Date().getFullYear()} Grupo PRO Comunicação. Proprint Serviços de Comunicação Visual Ltda. · CNPJ 65.977.151/0001-40.`;
 }
 
