@@ -3,6 +3,15 @@ import { test, expect } from '@playwright/test';
 // Botões flutuantes (WhatsApp + topo) e convite do Assistente PRO — src/components/floating.ts
 const wa = (href: string | null) => decodeURIComponent(href ?? '');
 
+const EXPECTED_WA_OPTIONS = [
+  ['Backdrop', 'Olá! Vim pelo site do Grupo PRO e quero um orçamento de um Backdrop.'],
+  ['Balcão', 'Olá! Vim pelo site do Grupo PRO e quero um orçamento de um Balcão.'],
+  ['Banner', 'Olá! Vim pelo site do Grupo PRO e quero um orçamento de um Banner.'],
+  ['Adesivos', 'Olá! Vim pelo site do Grupo PRO e quero um orçamento de Adesivos.'],
+  ['Placa ou Fachada', 'Olá! Vim pelo site do Grupo PRO e quero um orçamento de uma Placa ou Fachada.'],
+  ['Outro assunto', 'Olá! Vim pelo site do Grupo PRO e gostaria de falar sobre outro assunto.'],
+] as const;
+
 test('assistente: convite após 12 s, uma vez por sessão, fecha e reabre pelo ícone', async ({ page }) => {
   await page.clock.install();
   await page.goto('/valores/');
@@ -15,11 +24,30 @@ test('assistente: convite após 12 s, uma vez por sessão, fecha e reabre pelo �
   await expect(assist).toContainText('Assistente PRO');
   await expect(assist).toContainText('Está em dúvida sobre qual tamanho de Backdrop escolher?');
   await expect(toggle).toHaveAttribute('aria-expanded', 'true');
-  // não abre conversa sozinho: só um link para o visitante clicar
-  const href = wa(await assist.locator('a[data-wa-static]').getAttribute('href'));
-  expect(href).toMatch(/^https:\/\/wa\.me\/5547992911559\?text=/);
-  expect(href).toContain('Olá! Estou consultando os valores do Grupo PRO e gostaria de ajuda para escolher o produto ideal para meu evento.');
-  await expect(assist.locator('a[data-wa-static]')).toHaveAttribute('data-wa-static', '');
+  // ao clicar em Conversar pelo WhatsApp, mostra a escolha de produto antes de abrir o WhatsApp
+  const waBtn = assist.getByRole('button', { name: 'Conversar pelo WhatsApp' });
+  await expect(waBtn).toBeVisible();
+  await expect(assist.locator('[data-wa-picker]')).toBeHidden();
+  await waBtn.click();
+  await expect(assist.locator('[data-wa-picker]')).toBeVisible();
+
+  const opts = assist.locator('[data-wa-picker] a[data-wa-static]');
+  await expect(opts).toHaveCount(EXPECTED_WA_OPTIONS.length);
+  for (let i = 0; i < EXPECTED_WA_OPTIONS.length; i++) {
+    const [label, msg] = EXPECTED_WA_OPTIONS[i];
+    const opt = opts.nth(i);
+    await expect(opt).toHaveText(label);
+    await expect(opt).toHaveAttribute('data-wa-static', '');
+    await expect(opt).toHaveAttribute('target', '_blank');
+    const href = wa(await opt.getAttribute('href'));
+    expect(href).toMatch(/^https:\/\/wa\.me\/5547992911559\?text=/);
+    expect(href).toContain(msg);
+  }
+
+  // botão voltar retorna ao convite principal
+  await assist.locator('[data-wa-back]').click();
+  await expect(assist.locator('[data-wa-picker]')).toBeHidden();
+  await expect(waBtn).toBeVisible();
 
   await page.getByRole('button', { name: 'Fechar convite do Assistente PRO' }).click();
   await expect(assist).toBeHidden();
@@ -49,7 +77,9 @@ test('assistente: mensagem institucional na home e espera o painel de acessibili
   const assist = page.locator('#assistente-pro');
   await expect(assist).toBeVisible();
   await expect(assist).toContainText('Precisa de ajuda para escolher o produto ideal para sua marca?');
-  expect(wa(await assist.locator('a[data-wa-static]').getAttribute('href'))).toContain('Olá! Estou visitando o site do Grupo PRO e gostaria de saber mais sobre os produtos e serviços.');
+  await assist.getByRole('button', { name: 'Conversar pelo WhatsApp' }).click();
+  await expect(assist.locator('[data-wa-picker]')).toBeVisible();
+  expect(wa(await assist.locator('[data-wa-opt="backdrop"]').getAttribute('href'))).toContain('Olá! Vim pelo site do Grupo PRO e quero um orçamento de um Backdrop.');
 });
 
 test('voltar ao topo: aparece após 400px e retorna ao início (animações ativadas e desativadas)', async ({ page }) => {

@@ -82,13 +82,41 @@ body:has(.speedo.is-on) .fab { bottom: calc(max(3.2vh, env(safe-area-inset-botto
 .fab__close svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
 .fab__close:hover { background: var(--fab-line); color: var(--fab-text); }
 .fab__msg { font-size: 0.9rem; line-height: 1.5; }
+.fab__main { display: flex; flex-direction: column; gap: 12px; }
 .fab__cta {
-  display: flex; align-items: center; justify-content: center; gap: 10px; height: 46px; border-radius: 999px;
-  background: #25d366; color: #0b0e0d; font-weight: 700; font-size: 0.9rem; transition: background-color 180ms ease;
+  display: flex; align-items: center; justify-content: center; gap: 10px; height: 46px; width: 100%; border-radius: 999px;
+  background: #25d366; color: #0b0e0d; font-weight: 700; font-size: 0.9rem; cursor: pointer; transition: background-color 180ms ease;
 }
 .fab__cta svg { width: 20px; height: 20px; fill: currentColor; }
 .fab__cta:hover { background: #1fbe5b; }
+.fab__cta:focus-visible { outline: 2px solid var(--fab-text); outline-offset: 2px; }
 .a11y-contrast .fab__cta span { color: #000 !important; }
+
+/* escolha de produto antes de abrir o WhatsApp */
+.fab__wa-picker { display: flex; flex-direction: column; gap: 10px; }
+.fab__wa-head { display: flex; flex-direction: column; gap: 6px; }
+.fab__wa-back {
+  align-self: flex-start; display: inline-flex; align-items: center; gap: 6px; padding: 4px 8px 4px 2px;
+  border-radius: 8px; font-size: 0.78rem; font-weight: 600; color: var(--fab-text-2); cursor: pointer;
+  transition: color 180ms ease, background-color 180ms ease;
+}
+.fab__wa-back svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.fab__wa-back:hover { color: var(--fab-text); background: var(--fab-line); }
+.fab__wa-back:focus-visible { outline: 2px solid var(--pro); outline-offset: 2px; }
+.fab__wa-title { font-size: 0.86rem; font-weight: 600; line-height: 1.35; color: var(--fab-text); }
+.fab__wa-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.fab__wa-opt {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  min-height: 44px; padding: 8px 11px; border-radius: 12px;
+  background: var(--fab-surface); color: var(--fab-text); font-size: 0.82rem; font-weight: 600; line-height: 1.2;
+  box-shadow: inset 0 0 0 1px var(--fab-line);
+  transition: background-color 180ms ease, box-shadow 180ms ease, color 180ms ease, transform 180ms var(--ease-out);
+}
+.fab__wa-opt svg { flex: none; width: 15px; height: 15px; fill: #25d366; }
+.fab__wa-opt:hover { background: rgba(37, 211, 102, 0.16); box-shadow: inset 0 0 0 1px #25d366; transform: translateY(-1px); }
+.fab__wa-opt:focus-visible { outline: 2px solid var(--pro); outline-offset: 2px; }
+[data-theme='light'] .fab__wa-opt svg { fill: #128c45; }
+[data-theme='light'] .fab__wa-opt:hover { background: rgba(37, 211, 102, 0.18); box-shadow: inset 0 0 0 1px #128c45; }
 .fab__start {
   display: flex; align-items: center; justify-content: center; gap: 10px; min-height: 46px; padding: 6px 14px; border-radius: 999px;
   background: var(--pro); color: #0b0e0d; font-weight: 700; font-size: 0.88rem; cursor: pointer; transition: background-color 180ms ease;
@@ -127,6 +155,9 @@ body:has(.a11y:not([hidden])) .fab__assist { display: none; }
   .fab__avatar { width: 36px; height: 36px; }
   .fab__cta { height: 42px; }
   .fab__start { min-height: 42px; font-size: 0.84rem; }
+  .fab__main { gap: 10px; }
+  .fab__wa-grid { gap: 6px; }
+  .fab__wa-opt { min-height: 44px; padding: 8px 9px; font-size: 0.78rem; }
   .fab.is-chat .fab__assist { width: calc(100vw - 28px); }
   .fab__frame { height: clamp(180px, calc(100dvh - 305px), 440px); }
   /* no topo da página o header já tem o WhatsApp: o flutuante entra depois de ~400px (ou com o convite aberto),

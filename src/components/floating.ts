@@ -32,9 +32,19 @@ const COPY = {
   },
 };
 
+const WA_OPTIONS = [
+  { id: 'backdrop', label: 'Backdrop', msg: 'Olá! Vim pelo site do Grupo PRO e quero um orçamento de um Backdrop.' },
+  { id: 'balcao', label: 'Balcão', msg: 'Olá! Vim pelo site do Grupo PRO e quero um orçamento de um Balcão.' },
+  { id: 'banner', label: 'Banner', msg: 'Olá! Vim pelo site do Grupo PRO e quero um orçamento de um Banner.' },
+  { id: 'adesivos', label: 'Adesivos', msg: 'Olá! Vim pelo site do Grupo PRO e quero um orçamento de Adesivos.' },
+  { id: 'placa-fachada', label: 'Placa ou Fachada', msg: 'Olá! Vim pelo site do Grupo PRO e quero um orçamento de uma Placa ou Fachada.' },
+  { id: 'outro', label: 'Outro assunto', msg: 'Olá! Vim pelo site do Grupo PRO e gostaria de falar sobre outro assunto.' },
+] as const;
+
 const ICON = {
   wa: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.2a9.7 9.7 0 0 0-8.4 14.6L2.3 21.8l5.1-1.3A9.7 9.7 0 1 0 12 2.2Zm0 17.7a8 8 0 0 1-4.1-1.1l-.3-.2-3 .8.8-2.9-.2-.3A8 8 0 1 1 12 19.9Zm4.4-6c-.2-.1-1.4-.7-1.7-.8-.2-.1-.4-.1-.5.1l-.8.9c-.1.2-.3.2-.5.1a6.6 6.6 0 0 1-3.3-2.9c-.2-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.5-.4h-.5a.9.9 0 0 0-.6.3 2.7 2.7 0 0 0-.9 2c0 1.2.9 2.4 1 2.5.1.2 1.7 2.7 4.2 3.8 1.6.7 2.2.7 3 .6.5-.1 1.4-.6 1.6-1.2.2-.6.2-1 .1-1.2l-.5-.3Z"/></svg>',
   up: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg>',
+  back: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>',
   headset: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 14v-2a8 8 0 0 1 16 0v2"/><rect x="3" y="13" width="4" height="6" rx="1.6"/><rect x="17" y="13" width="4" height="6" rx="1.6"/><path d="M19 19v.5a2.5 2.5 0 0 1-2.5 2.5H13"/></svg>',
   close: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17"/></svg>',
 };
@@ -59,15 +69,26 @@ export function initFloating() {
         <span><b id="assist-title">Assistente PRO</b><small>Atendimento comercial</small></span>
         <button type="button" class="fab__close" data-assist-close aria-label="Fechar convite do Assistente PRO">${ICON.close}</button>
       </header>
-      <p class="fab__msg">${copy.text}</p>
-      <button type="button" class="fab__start" data-assist-start>${ICON.headset}<span>${hasConversation() ? 'Continuar a conversa' : 'Iniciar conversa'}</span></button>
-      ${kommoAvailable ? `<button type="button" class="fab__cta fab__cta--site" data-assist-chat>${ICON.headset}<span>Conversar aqui no site</span></button>
-      <div class="fab__chat" hidden>
-        <p class="fab__status" role="status">Carregando o atendimento…</p>
-        <div class="fab__frame" id="gp-kommo-chat" tabindex="-1" data-lenis-prevent></div>
-      </div>` : ''}
-      <a class="fab__cta" href="${waLink(copy.wa)}" target="_blank" rel="noopener" data-wa-static>${ICON.wa}<span>Conversar pelo WhatsApp</span></a>
-      ${kommoAvailable ? '<p class="fab__note">O chat no site é fornecido pela Kommo e só é carregado se você escolher essa opção. <a href="/privacidade.html#chat">Política de privacidade</a></p>' : ''}
+      <div class="fab__main" data-assist-main>
+        <p class="fab__msg">${copy.text}</p>
+        <button type="button" class="fab__start" data-assist-start>${ICON.headset}<span>${hasConversation() ? 'Continuar a conversa' : 'Iniciar conversa'}</span></button>
+        ${kommoAvailable ? `<button type="button" class="fab__cta fab__cta--site" data-assist-chat>${ICON.headset}<span>Conversar aqui no site</span></button>
+        <div class="fab__chat" hidden>
+          <p class="fab__status" role="status">Carregando o atendimento…</p>
+          <div class="fab__frame" id="gp-kommo-chat" tabindex="-1" data-lenis-prevent></div>
+        </div>` : ''}
+        <button type="button" class="fab__cta" data-assist-wa aria-expanded="false" aria-controls="fab-wa-picker">${ICON.wa}<span>Conversar pelo WhatsApp</span></button>
+        ${kommoAvailable ? '<p class="fab__note">O chat no site é fornecido pela Kommo e só é carregado se você escolher essa opção. <a href="/privacidade.html#chat">Política de privacidade</a></p>' : ''}
+      </div>
+      <div class="fab__wa-picker" id="fab-wa-picker" data-wa-picker hidden>
+        <div class="fab__wa-head">
+          <button type="button" class="fab__wa-back" data-wa-back aria-label="Voltar">${ICON.back}<span>Voltar</span></button>
+          <p class="fab__wa-title">Escolha o produto para falar no WhatsApp:</p>
+        </div>
+        <div class="fab__wa-grid" role="group" aria-label="Produtos para orçamento no WhatsApp">
+          ${WA_OPTIONS.map((o) => `<a class="fab__wa-opt" href="${waLink(o.msg, { produto: o.id })}" target="_blank" rel="noopener" data-wa-static data-wa-opt="${o.id}"><span>${o.label}</span>${ICON.wa}</a>`).join('')}
+        </div>
+      </div>
     </section>
     <button type="button" class="fab__btn fab__btn--wa" data-assist-toggle aria-expanded="false" aria-controls="assistente-pro" aria-label="Fale com nossa equipe pelo WhatsApp">
       ${ICON.wa}<span class="fab__tip" aria-hidden="true">Fale com nossa equipe</span>
@@ -93,8 +114,27 @@ export function initFloating() {
   const isFormField = (el: Element | null) =>
     !!el && el.matches('input, select, textarea') && !root.contains(el) && !el.closest('#assistente-chat');
 
+  // ---- escolha de produto antes de abrir o WhatsApp
+  const mainView = root.querySelector<HTMLElement>('[data-assist-main]')!;
+  const waBtn = root.querySelector<HTMLButtonElement>('[data-assist-wa]')!;
+  const waPicker = root.querySelector<HTMLElement>('[data-wa-picker]')!;
+  const waBack = root.querySelector<HTMLButtonElement>('[data-wa-back]')!;
+
+  const setWaPicker = (show: boolean, focus = false) => {
+    mainView.hidden = show;
+    waPicker.hidden = !show;
+    waBtn.setAttribute('aria-expanded', String(show));
+    if (focus) {
+      (show ? waPicker.querySelector<HTMLElement>('[data-wa-opt]') : waBtn)?.focus({ preventScroll: true });
+    }
+    update();
+  };
+  waBtn.addEventListener('click', () => { autoOpened = false; setWaPicker(true, true); });
+  waBack.addEventListener('click', () => setWaPicker(false, true));
+
   // ---- convite
   const setOpen = (v: boolean, focus = false) => {
+    if (!v) setWaPicker(false);
     assist.hidden = !v;
     toggle.setAttribute('aria-expanded', String(v));
     root.classList.toggle('is-open', v);
