@@ -85,7 +85,7 @@ test('só abre pelo clique: o convite continua, a conversa não aparece sozinha'
   await page.clock.fastForward(13000);
   await expect(page.locator('#assistente-pro')).toBeVisible();
   await expect(page.locator('[data-assist-start]')).toHaveText('Iniciar conversa');
-  await expect(page.locator('#assistente-pro a[data-wa-static]')).toBeVisible();
+  await expect(page.locator('#assistente-pro [data-assist-wa]')).toBeVisible();
   await expect(chat(page)).toHaveCount(0);
   await page.locator('[data-assist-start]').click();
   await expect(chat(page)).toBeVisible();
@@ -255,7 +255,10 @@ test.describe('com origem autorizada', () => {
     expect(all).not.toContain('Pessoa Exemplo');
     expect(all).not.toContain('Cidade Exemplo');
     // o link do convite não herda o produto da conversa
-    expect(new URL((await page.locator('#assistente-pro a[data-wa-static]').getAttribute('href'))!).searchParams.get('text')!.endsWith(`${REF}`)).toBe(true);
+    for (const opt of await page.locator('#assistente-pro [data-wa-opt]').all()) { // cada produto da escolha leva o próprio P=
+      const id = await opt.getAttribute('data-wa-opt');
+      expect(new URL((await opt.getAttribute('href'))!).searchParams.get('text')!.endsWith(`${REF}${id}`), id!).toBe(true);
+    }
   });
 
   test('balcão: P=balcao-avulso e P=balcao-combo; texto digitado não cria segunda referência', async ({ page }) => {
@@ -510,8 +513,8 @@ test.describe('mascote no convite', () => {
     await expect(invite(page).locator('#assist-title')).toHaveText('Assistente PRO');
     await expect(invite(page).locator('.fab__assist-head small')).toHaveText('Atendimento comercial');
     await expect(page.locator('[data-assist-start]')).toHaveText('Iniciar conversa');
-    await expect(invite(page).locator('a[data-wa-static]')).toHaveText('Conversar pelo WhatsApp');
-    expect(await invite(page).locator('a[data-wa-static] svg path').getAttribute('d')).toMatch(/^M12 2\.2a9\.7/);
+    await expect(invite(page).locator('[data-assist-wa]')).toHaveText('Conversar pelo WhatsApp');
+    expect(await invite(page).locator('[data-assist-wa] svg path').getAttribute('d')).toMatch(/^M12 2\.2a9\.7/);
     const size = await invite(page).locator('.fab__avatar').evaluate((el) => [(el as HTMLElement).offsetWidth, el.querySelector('svg')!.clientWidth || (el as HTMLElement).clientWidth - 4]);
     expect(size[0]).toBeGreaterThanOrEqual(36);
     expect(size[0]).toBeLessThanOrEqual(42);

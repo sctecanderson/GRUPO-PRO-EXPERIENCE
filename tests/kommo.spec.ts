@@ -34,7 +34,7 @@ test('kommo com código: carrega só no clique, em modo frame, com um único bot
   await useSnippet(page, FAKE);
   await openAssistant(page);
   const assist = page.locator('#assistente-pro');
-  await expect(assist.getByRole('link', { name: 'Conversar pelo WhatsApp' })).toBeVisible();
+  await expect(assist.getByRole('button', { name: 'Conversar pelo WhatsApp' })).toBeVisible();
   expect(await page.evaluate(() => [typeof (window as any).crmPlugin, typeof (window as any).crmPluginConfig])).toEqual(['undefined', 'undefined']);
 
   await assist.getByRole('button', { name: 'Conversar aqui no site' }).click();
@@ -44,7 +44,7 @@ test('kommo com código: carrega só no clique, em modo frame, com um único bot
   expect(cfg.hidden).toBe(true);
   expect(cfg.onlinechat).toMatchObject({ mode: 'frame', container: '#gp-kommo-chat', locale: { extends: 'pt' }, theme: { header: false } });
   expect(await page.evaluate(() => (window as any).__calls)).toContain('runChatShow');
-  await expect(assist.getByRole('link', { name: 'Conversar pelo WhatsApp' })).toBeInViewport();
+  await expect(assist.getByRole('button', { name: 'Conversar pelo WhatsApp' })).toBeInViewport();
   await expect(assist.locator('.fab__assist-head')).toBeInViewport();
   await expect(page.locator('.fab__btn--wa')).toHaveCount(1);
 
@@ -60,5 +60,5 @@ test('kommo bloqueado: avisa e mantém o WhatsApp', async ({ page }) => {
   await openAssistant(page);
   await page.locator('[data-assist-chat]').click();
   await expect(page.locator('.fab__status')).toContainText('Não foi possível abrir o chat agora');
-  await expect(page.locator('#assistente-pro a[data-wa-static]')).toBeVisible();
+  await expect(page.locator('#assistente-pro [data-assist-wa]')).toBeVisible();
 });

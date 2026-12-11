@@ -121,8 +121,8 @@ test.describe('proteção contra sobrescrita', () => {
   test('navegar de / para /valores/ pelo link interno mantém a origem', async ({ page }) => {
     await page.goto('/?utm_source=google&utm_medium=cpc&utm_campaign=c1');
     const antes = await read(page);
-    await page.locator('a[href="/valores/"]:visible').first().click(); // no mobile o CTA do header fica no menu fechado
-    await expect(page).toHaveURL(/\/valores\/$/);
+    await page.locator('a[href^="/valores/"]:visible').first().click(); // no mobile o CTA do header fica no menu fechado; vale o do hero
+    await expect(page).toHaveURL(/\/valores\/(#[\w-]+)?$/);
     expect(await read(page)).toEqual(antes);
   });
 
@@ -321,7 +321,7 @@ test.describe('leitura: dados antigos no sessionStorage são sanitizados', () =>
 
   test('a referência do WhatsApp sai limpa e first/last touch seguem funcionando sobre dados antigos', async ({ page }) => {
     await page.goto('/');
-    const href = await page.locator('a[data-wa]').first().getAttribute('href');
+    const href = await page.locator('[data-contact] a[href^="https://wa.me/"]').getAttribute('href');
     const t = decodeURIComponent(new URL(href!).searchParams.get('text')!);
     expect(t.endsWith('Ref: gp1|L=social,,social,c2,|F=paid|P=')).toBe(true);
     await page.goto('/?utm_source=instagram&utm_medium=social&utm_campaign=c9');

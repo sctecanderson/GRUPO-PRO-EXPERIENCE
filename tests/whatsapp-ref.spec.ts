@@ -279,9 +279,9 @@ test.describe('referência: construção (sem navegador)', () => {
 });
 
 test.describe('referência nos links do site', () => {
-  test('header: mensagem original intacta + referência ao final, sem term nem gclid', async ({ page }) => {
+  test('menu: mensagem original intacta + referência ao final, sem term nem gclid', async ({ page }) => {
     await page.goto(UTM);
-    const t = textOf(await page.locator('a[data-wa]').first().getAttribute('href'));
+    const t = textOf(await page.locator('[data-contact] a[href^="https://wa.me/"]').getAttribute('href'));
     const { msg, ref } = split(t);
     expect(msg).toBe('Olá! Vim pelo site e gostaria de um orçamento.');
     expect(msg).not.toContain('Ref:');
@@ -292,20 +292,20 @@ test.describe('referência nos links do site', () => {
 
   test('visita direta também leva referência (canal direct)', async ({ page }) => {
     await page.goto('/');
-    const { ref } = split(textOf(await page.locator('a[data-wa]').first().getAttribute('href')));
+    const { ref } = split(textOf(await page.locator('[data-contact] a[href^="https://wa.me/"]').getAttribute('href')));
     expect(ref).toBe('Ref: gp1|L=direct,,,,|F=direct|P=');
   });
 
   test('a primeira origem fica em F e a última em L', async ({ page }) => {
     await page.goto('/');
     await page.goto('/?utm_source=instagram&utm_medium=social&utm_campaign=c2');
-    const { ref } = split(textOf(await page.locator('a[data-wa]').first().getAttribute('href')));
+    const { ref } = split(textOf(await page.locator('[data-contact] a[href^="https://wa.me/"]').getAttribute('href')));
     expect(ref).toBe('Ref: gp1|L=social,instagram,social,c2,|F=direct|P=');
   });
 
   test('delimitadores vindos da URL não quebram os campos', async ({ page }) => {
     await page.goto('/?utm_source=a%2Cb&utm_medium=cpc&utm_campaign=x%7Cy%3Dz&utm_content=um%20dois');
-    const { ref } = split(textOf(await page.locator('a[data-wa]').first().getAttribute('href')));
+    const { ref } = split(textOf(await page.locator('[data-contact] a[href^="https://wa.me/"]').getAttribute('href')));
     expect(ref).toMatch(REF_RE);
     expect(ref).toBe('Ref: gp1|L=paid,a-b,cpc,x-y-z,um-dois|F=paid|P=');
   });
