@@ -1,0 +1,117 @@
+/*
+ * Página /rodrigo/: abertura com o Rodrigo no cenário da marca, configurador "Monte o seu espaço"
+ * e botão de contato fixo. O bloco de preço e as condições usam os estilos de /valores/.
+ */
+body[data-page='rodrigo'] { --hdr-h: 0px; --bar-h: 92px; --arte-verde: #00e183; padding-bottom: calc(var(--bar-h) + env(safe-area-inset-bottom)); }
+html { scroll-behavior: smooth; scroll-padding-bottom: 110px; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* ---------- abertura ---------- */
+.abre { position: relative; min-height: calc(100svh - var(--bar-h)); display: grid; grid-template-rows: auto 1fr auto; overflow: hidden; background: #04231a; }
+/* arte de fundo: as duas laterais da imagem ficam visíveis em qualquer proporção de tela */
+.arte { position: absolute; inset: 0; animation: rd-acender 1200ms ease both; }
+.arte::before, .arte::after {
+  content: ''; position: absolute; inset: 0; background: url('/img/rodrigo-fundo-1600.webp') left center / auto 100% no-repeat;
+  -webkit-mask-image: linear-gradient(90deg, #000 40%, transparent 62%); mask-image: linear-gradient(90deg, #000 40%, transparent 62%);
+}
+.arte::after { background-position: right center; -webkit-mask-image: linear-gradient(270deg, #000 40%, transparent 62%); mask-image: linear-gradient(270deg, #000 40%, transparent 62%); }
+
+/* logo preta numa etiqueta verde presa na borda de cima */
+.rd-top { position: relative; z-index: 4; justify-self: start; padding: 0 20px 12px; }
+.rd-top img { width: 176px; height: auto; background: var(--arte-verde); padding: 18px 18px 14px; border-radius: 0 0 18px 18px; box-shadow: 0 14px 30px -12px rgba(0, 0, 0, 0.7); }
+
+.palco { position: relative; min-height: 340px; }
+.palco::after { content: ''; position: absolute; z-index: 2; left: -10%; right: -10%; bottom: -2px; height: 26%; background: linear-gradient(transparent, rgba(4, 28, 20, 0.96)); }
+.palco__nome { position: absolute; left: 8%; width: 84%; top: 10%; fill: #fff; opacity: 0.16; font-family: var(--f-display); font-weight: 900; font-stretch: 125%; }
+.rodrigo { position: absolute; z-index: 1; bottom: 0; left: 50%; height: 94%; width: auto; max-width: none; translate: -50% 0; filter: drop-shadow(22px 14px 26px rgba(0, 20, 14, 0.55)); animation: rd-acender 900ms var(--ease-out) 300ms both; }
+
+.fala { position: relative; z-index: 3; padding: 20px 20px 24px; background: rgba(4, 28, 20, 0.96); animation: rd-subir 800ms var(--ease-out) 550ms both; }
+.fala h1 { font-size: clamp(2rem, 8.6vw, 3rem); font-weight: 850; font-stretch: 110%; line-height: 0.97; letter-spacing: -0.035em; }
+.fala p { margin-top: 12px; color: #c3ccc8; max-width: 38ch; }
+.fala a { display: inline-block; margin-top: 16px; color: var(--pro); font-weight: 700; text-decoration: underline; text-underline-offset: 4px; }
+
+@keyframes rd-acender { from { opacity: 0; filter: brightness(0.35); } }
+@keyframes rd-subir { from { opacity: 0; transform: translateY(28px); } }
+
+@media (min-width: 900px) {
+  .abre { grid-template-columns: 0.9fr 1.1fr; grid-template-rows: auto 1fr; }
+  .rd-top { grid-column: 1 / -1; padding: 0 0 0 12vw; }
+  .rd-top img { width: 220px; padding: 24px 22px 18px; }
+  .fala { grid-row: 2; grid-column: 1; align-self: center; padding: 0 0 40px 12vw; background: none; }
+  .fala h1 { font-size: clamp(2.8rem, 4.5vw, 5rem); }
+  .palco { grid-row: 2; grid-column: 2; }
+  .palco__nome { left: 4%; width: 80%; }
+  .rodrigo { height: 100%; }
+}
+
+/* ---------- monte o seu espaço (faixa clara) ---------- */
+.monte {
+  --v-bg: #eef1ef; --v-raise: #dde3e0; --v-text: #101412; --v-text-2: #4e5753; --v-line: rgba(16, 20, 18, 0.12); --v-accent-text: #0a6b4d;
+  background: var(--v-bg); color: var(--v-text); padding: 56px 20px; border-radius: 28px 28px 0 0;
+}
+.monte__in { max-width: 1080px; margin: 0 auto; }
+.monte h2 { font-size: clamp(2rem, 5vw, 3.6rem); font-weight: 850; font-stretch: 110%; line-height: 0.95; letter-spacing: -0.035em; }
+.monte__sub { margin-top: 10px; min-height: 3.1em; color: var(--v-text-2); max-width: 44ch; }
+.monte__grade { display: grid; grid-template-columns: minmax(0, 1fr); gap: 22px; margin-top: 18px; }
+
+/* cena em escala: 520 cm de largura */
+.cena { position: relative; aspect-ratio: 520 / 290; background: linear-gradient(#0b0e0d 82%, #1b211f 82%); border-radius: 18px; overflow: hidden; }
+.cena > * { position: absolute; bottom: 18%; transition: width 600ms var(--ease-out), opacity 300ms, translate 500ms var(--ease-out); }
+.painel { height: 65.5%; left: 50%; translate: -50% 0; background: url('/img/rodrigo-fundo-1600.webp') center / cover; display: grid; place-items: center; }
+.painel img { width: 62%; max-width: 190px; }
+.pessoa { left: 12%; height: 49.5%; aspect-ratio: 44 / 170; bottom: 12%; fill: #f4f6f5; filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.5)); }
+.balcao { width: 15.2%; height: 29%; right: 15%; bottom: 10%; background: linear-gradient(#111 0 9%, var(--pro) 9%); border-radius: 10px 10px 3px 3px; border: 2px solid #111; box-shadow: 0 14px 20px -6px rgba(0, 0, 0, 0.7); display: grid; place-items: center; }
+.balcao img { width: 82%; }
+.cena .medida { left: 0; right: 0; bottom: 3%; text-align: center; font-size: 0.78rem; color: #9aa39f; font-variant-numeric: tabular-nums; }
+/* um produto só: foto real em fundo claro no lugar do desenho */
+.cena .foto { inset: 0; opacity: 0; pointer-events: none; }
+.foto .produto { width: 100%; height: 100%; object-fit: contain; }
+.foto .detalhe { position: absolute; left: 10px; bottom: 10px; width: 21%; border-radius: 12px; border: 3px solid #fff; box-shadow: 0 10px 24px -10px rgba(0, 0, 0, 0.45); }
+.cena:is(.so-backdrop, .so-balcao) { aspect-ratio: 1; box-shadow: 0 24px 50px -28px rgba(10, 30, 22, 0.45); }
+.cena.so-backdrop { background: #dedee0; }
+.cena.so-balcao { background: linear-gradient(#dcdde2, #f2f1f6); }
+.so-backdrop .foto--backdrop, .so-balcao .foto--balcao { opacity: 1; }
+.cena:is(.so-backdrop, .so-balcao) :is(.painel, .pessoa, .balcao) { opacity: 0; }
+.cena:is(.so-backdrop, .so-balcao) .medida { left: auto; right: 12px; bottom: 12px; background: #101412; color: #fff; padding: 6px 12px; border-radius: 99px; }
+.cena.so-backdrop .medida { bottom: auto; top: 12px; }
+
+.grupo { display: flex; gap: 6px; flex-wrap: wrap; }
+.grupo button { flex: 1 1 56px; white-space: nowrap; padding: 12px 2px; border: 1.5px solid #c9d1cd; border-radius: 12px; background: #fff; font-weight: 700; font-size: 0.9rem; color: var(--v-text); }
+.grupo button[aria-pressed='true'] { background: var(--v-text); border-color: var(--v-text); color: var(--pro); }
+.grupo--pacote button { flex: 1 1 0; white-space: normal; line-height: 1.2; font-size: 0.82rem; padding: 10px 4px; }
+.rotulo { font-weight: 700; font-size: 0.9rem; margin: 18px 0 8px; }
+[data-largura] .rotulo { margin-top: 0; }
+.monte .vl-buy { margin-top: 22px; border-top: 0; padding-top: 0; }
+.monte .vl-price__value { font-size: clamp(2.8rem, 8vw, 4.2rem); line-height: 1; }
+.economia { display: inline-block; margin-top: 14px; background: var(--destaque); color: var(--destaque-ink); font-weight: 700; font-size: 0.82rem; padding: 6px 12px; border-radius: 99px; }
+.detalhe-preco { margin-top: 8px; font-size: 0.86rem; color: var(--v-text-2); }
+/* botão do bloco: escuro sobre o fundo claro */
+.monte .vl-buy__cta { background: #101412; color: #f4f6f5; }
+
+@media (min-width: 900px) {
+  .monte__grade { grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); align-items: start; gap: 48px; }
+  .cena:is(.so-backdrop, .so-balcao) { aspect-ratio: 5 / 4; }
+}
+
+.rd .vl-pay__inst small { display: block; font-size: 0.76rem; font-weight: 400; color: var(--v-text-2); }
+
+/* ---------- fechamento ---------- */
+.fim { display: flex; flex-direction: column; align-items: center; gap: 10px; text-align: center; padding: 64px var(--gutter) 24px; }
+.fim img { width: 112px; height: 112px; border-radius: 50%; }
+.fim h2 { font-size: clamp(1.8rem, 4vw, 3rem); font-weight: 850; font-stretch: 110%; letter-spacing: -0.03em; line-height: 1; }
+.fim p { color: var(--v-text-2); }
+.rd-legal { padding: 28px var(--gutter); font-size: 0.78rem; color: var(--v-text-2); text-align: center; }
+
+/* ---------- botão fixo ---------- */
+.rd-bar {
+  position: fixed; z-index: 50; left: 0; right: 0; bottom: 0; display: flex; justify-content: center;
+  padding: 12px 16px calc(12px + env(safe-area-inset-bottom)); background: rgba(11, 14, 13, 0.93); backdrop-filter: blur(12px);
+}
+.rd-bar a { width: min(100%, 480px); display: flex; align-items: center; gap: 12px; background: var(--pro); color: var(--ink); border-radius: 99px; padding: 6px 20px 6px 6px; font-weight: 750; line-height: 1.25; }
+.rd-bar img { width: 52px; height: 52px; border-radius: 50%; }
+.rd-bar small { display: block; font-weight: 500; font-size: 0.76rem; opacity: 0.75; }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .rd *, .rd *::before, .rd *::after { animation: none !important; transition: none !important; }
+}

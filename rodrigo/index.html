@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Valores · Seu atendimento com o Rodrigo · Grupo PRO</title>
+  <meta name="description" content="Valores do Backdrop PRO, do Balcão PRO e dos combos. Escolha e continue o atendimento com o Rodrigo pelo WhatsApp.">
+  <!-- página de atendimento: só por link direto, fora das buscas e do sitemap -->
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#0C0E0D">
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png?v=2">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=2">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="pt_BR">
+  <meta property="og:site_name" content="Grupo PRO Comunicação Visual">
+  <meta property="og:title" content="Seus valores do Backdrop PRO e do Balcão PRO">
+  <meta property="og:description" content="Consulte os valores e continue o atendimento com o Rodrigo pelo WhatsApp.">
+  <meta property="og:url" content="%VITE_SITE_URL%/rodrigo/">
+  <meta property="og:image" content="%VITE_SITE_URL%/og-backdrop-pro.jpg">
+  <meta property="og:image:type" content="image/jpeg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Backdrop PRO e Balcão PRO do Grupo PRO">
+  <link rel="preload" as="image" type="image/webp" href="/img/rodrigo-fundo-1600.webp">
+</head>
+<body data-page="rodrigo">
+  <!--
+    Página independente de atendimento: sem menu, rodapé com links, assistente, chat, analytics, cookies
+    ou atribuição. Os únicos links são âncoras desta página e o WhatsApp da empresa (src/rodrigo.ts).
+  -->
+  <main class="vl rd">
+    <!-- abertura: o Rodrigo dentro do cenário da marca -->
+    <section class="abre" aria-labelledby="rd-title">
+      <div class="arte" aria-hidden="true"></div>
+      <header class="rd-top">
+        <img src="/img/logo-grupopro-preta-525.webp" alt="Grupo PRO Comunicação" width="525" height="141">
+      </header>
+      <div class="palco">
+        <svg class="palco__nome" viewBox="0 0 600 110" aria-hidden="true"><text x="0" y="96" font-size="112" textLength="600" lengthAdjust="spacingAndGlyphs">RODRIGO</text></svg>
+        <img class="rodrigo" src="/img/rodrigo-1024.webp" srcset="/img/rodrigo-640.webp 640w, /img/rodrigo-1024.webp 1024w" sizes="(min-width: 900px) 40vw, 90vw" alt="Rodrigo, do atendimento do Grupo PRO" width="1024" height="1536" fetchpriority="high">
+      </div>
+      <div class="fala">
+        <h1 id="rd-title">Oi, sou o Rodrigo. Vamos montar seu espaço?</h1>
+        <p>Escolha o tamanho, veja o valor e me chame no WhatsApp. Continuamos de onde paramos.</p>
+        <a href="#combos">Montar meu espaço</a>
+      </div>
+    </section>
+
+    <!-- combos: palco em escala, com fotos reais quando é um produto só -->
+    <section class="monte" id="combos" aria-labelledby="cb-title">
+      <div class="monte__in">
+        <h2 id="cb-title">Monte o seu espaço</h2>
+        <p class="monte__sub" data-sub></p>
+        <div class="monte__grade">
+          <div class="cena" data-cena aria-hidden="true">
+            <div class="painel" data-painel><img src="/img/logo-grupopro-branca-525.webp" alt="" width="525" height="141"></div>
+            <svg class="pessoa" viewBox="0 0 44 170"><circle cx="22" cy="12" r="11"/><path d="M2 32Q22 23 42 32L44 90L34 90L32 170L24 170L22 104L20 170L12 170L10 90L0 90Z"/></svg>
+            <div class="balcao"><img src="/img/logo-grupopro-preta-525.webp" alt="" width="525" height="141"></div>
+            <div class="foto foto--backdrop"><img class="produto" src="/img/rodrigo-backdrop-bolsa.webp" alt="" width="960" height="960" loading="lazy"></div>
+            <div class="foto foto--balcao"><img class="produto" src="/img/store-balcao-960.webp" alt="" width="960" height="960" loading="lazy"><img class="detalhe" src="/img/store-balcao-estrutura-480.webp" alt="" width="480" height="480" loading="lazy"></div>
+            <p class="medida" data-medida></p>
+          </div>
+          <div>
+            <div data-largura>
+              <p class="rotulo">Largura do Backdrop</p>
+              <div class="grupo" data-tamanhos role="group" aria-label="Largura do Backdrop"></div>
+            </div>
+            <p class="rotulo">O que vai no pacote</p>
+            <div class="grupo grupo--pacote" role="group" aria-label="O que vai no pacote">
+              <button type="button" data-pacote="combo">Backdrop + Balcão</button>
+              <button type="button" data-pacote="backdrop">Só o Backdrop</button>
+              <button type="button" data-pacote="balcao">Só o Balcão</button>
+            </div>
+            <div data-escolha></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="vl-sec vl-terms" aria-labelledby="tc-title">
+      <header class="vl-head vl-head--tight">
+        <p class="vl-kicker">Condições comerciais</p>
+        <h2 class="vl-title vl-title--sm" id="tc-title">Antes de fechar.</h2>
+      </header>
+      <dl class="vl-terms__list" data-terms></dl>
+    </section>
+
+    <section class="fim" aria-labelledby="fim-title">
+      <img src="/img/rodrigo-rosto.webp" alt="" width="112" height="112" loading="lazy">
+      <h2 id="fim-title">Escolheu? É só me chamar.</h2>
+      <p>Continuamos a conversa no mesmo WhatsApp.</p>
+    </section>
+
+    <p class="rd-legal">Grupo PRO Comunicação. Proprint Serviços de Comunicação Visual Ltda. · CNPJ 65.977.151/0001-40.</p>
+  </main>
+
+  <div class="rd-bar">
+    <a data-rodrigo data-rodrigo-main target="_blank" rel="noopener"
+      href="https://wa.me/5547992911559?text=Ol%C3%A1%2C%20Rodrigo!%20Vi%20os%20valores%20do%20Backdrop%20PRO%20e%20do%20Balc%C3%A3o%20PRO%20e%20quero%20continuar%20nosso%20atendimento.">
+      <img src="/img/rodrigo-rosto.webp" alt="" width="52" height="52">
+      <span><span data-cta>Voltar a falar com o Rodrigo</span><small>Abre o WhatsApp do Grupo PRO</small></span>
+    </a>
+  </div>
+
+  <script type="module" src="/src/rodrigo.ts"></script>
+</body>
+</html>
