@@ -64,9 +64,9 @@ function valoresLd(site: string): Plugin {
   };
 }
 
-/** /valores e /rodrigo (sem barra) → com barra no dev e no preview, como o Cloudflare Pages faz em produção */
+/** /valores, /rodrigo e /nikolas (sem barra) → com barra no dev e no preview, como o Cloudflare Pages faz em produção */
 const slash = (req: { url?: string }, res: { statusCode: number; setHeader: (k: string, v: string) => void; end: () => void }, next: () => void) => {
-  const page = /^\/(valores|rodrigo)(?=\?|$)/.exec(req.url ?? '')?.[0];
+  const page = /^\/(valores|rodrigo|nikolas)(?=\?|$)/.exec(req.url ?? '')?.[0];
   if (page) {
     res.statusCode = 308; res.setHeader('Location', req.url!.replace(page, `${page}/`)); res.end(); return;
   }
@@ -93,6 +93,7 @@ export default defineConfig(({ mode }) => {
           notfound: resolve(import.meta.dirname, '404.html'),
           valores: resolve(import.meta.dirname, 'valores/index.html'),
           rodrigo: resolve(import.meta.dirname, 'rodrigo/index.html'),
+          nikolas: resolve(import.meta.dirname, 'nikolas/index.html'),
         },
       },
     },

@@ -12,7 +12,7 @@ import {
 } from './content/valores';
 
 /*
- * Página /rodrigo/: valores para quem já está em atendimento. Todo preço vem de src/content/valores.ts.
+ * Páginas /rodrigo/ e /nikolas/: valores para quem já está em atendimento. Todo preço vem de src/content/valores.ts.
  *
  * NÃO importar content/site.ts, lib/attribution, lib/analytics, lib/consent ou components/floating:
  * a mensagem não pode levar a linha "Ref:" (regravaria a origem do lead), o clique não conta como
@@ -21,6 +21,8 @@ import {
  * Toda mensagem precisa citar "Backdrop PRO" ou "Balcão PRO": é o que identifica o assunto no
  * atendimento. Evitar palavras de outros assuntos nas mensagens.
  */
+/** a mesma página atende outro vendedor: o nome vem do <body data-nome> (ver nikolas/index.html) */
+const NOME = document.body.dataset.nome ?? 'Rodrigo';
 const WHATSAPP = '5547992911559'; // número da empresa: a conversa continua onde já está
 const link = (lines: string[]) => `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(lines.join('\n'))}`;
 
@@ -57,7 +59,7 @@ function message(c: Choice, pay: Pay) {
   const payment = pay === 'avista'
     ? ['Pagamento: à vista', `Valor: ${brlText(avistaTotal(c))}`]
     : [`Pagamento: cartão em ${pay}x`, ...c.items.map((i) => `${i.label}: ${installment(i.offer, pay, brlText) ?? 'condição a confirmar'}`)];
-  return ['Olá, Rodrigo! Vi os valores e quero continuar nosso atendimento.', '', `Escolhi: ${c.title}`, ...payment];
+  return [`Olá, ${NOME}! Vi os valores e quero continuar nosso atendimento.`, '', `Escolhi: ${c.title}`, ...payment];
 }
 
 const choices = new Map<string, Choice>();
