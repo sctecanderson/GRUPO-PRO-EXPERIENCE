@@ -149,3 +149,14 @@
   .hero__ctas { gap: 12px; }
   .hero__ctas .hero__cta { --h: 56px; min-width: min(196px, 100%); padding: 0 22px; font-size: 0.95rem; }
 }
+
+/* Arte da marca no fundo do hero, só no computador; o celular mantém o fundo preto */
+@media (min-width: 768px) {
+  .hero__stage { background: var(--ink) url('/img/rodrigo-fundo-1600.webp') left -4vw center / max(108vw, 190svh) auto no-repeat; }
+  .hero__shade {
+    background:
+      linear-gradient(90deg, rgba(3, 26, 18, 0.42) 0%, rgba(3, 26, 18, 0.36) 30%, rgba(3, 26, 18, 0.3) 48%, rgba(3, 26, 18, 0) 66%),
+      linear-gradient(0deg, rgba(11, 13, 12, 0.7) 0%, rgba(11, 13, 12, 0) 20%),
+      linear-gradient(180deg, rgba(11, 13, 12, 0.35) 0%, rgba(11, 13, 12, 0) 18%);
+  }
+}

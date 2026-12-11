@@ -1,6 +1,9 @@
 /* 13 · #SOMOSPRO */
-.about { background: radial-gradient(ellipse 70% 60% at 85% 100%, rgba(92, 229, 187, 0.09), rgba(92, 229, 187, 0) 70%), var(--ink); padding: calc(var(--sec-y) * 1.1) var(--gutter) 0; overflow: hidden; }
-.about__title { font-size: clamp(3rem, 11.4vw, 13rem); font-weight: 850; font-stretch: 118%; line-height: 0.85; letter-spacing: -0.04em; color: var(--pro); margin-bottom: 8vh; }
+.about { background: radial-gradient(ellipse 70% 60% at 85% 100%, rgba(92, 229, 187, 0.09), rgba(92, 229, 187, 0) 70%), var(--ink); padding: clamp(32px, 5vw, 72px) var(--gutter) 0; overflow: hidden; }
+/* de ponta a ponta: sai do respiro lateral da seção; o tamanho acompanha a largura da tela para nunca cortar letra */
+.about__title { text-align: center; white-space: nowrap; margin-inline: calc(var(--gutter) * -1); font-size: 12.5vw; font-weight: 850; font-stretch: 118%; line-height: 0.85; letter-spacing: -0.04em; color: var(--pro); margin-bottom: clamp(28px, 5vh, 64px); }
+/* celular: letras mais estreitas para ficarem bem mais altas na mesma largura */
+@media (max-width: 767px) { .about__title { font-stretch: 75%; font-size: 18.6vw; } }
 .about__grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 6vw; align-items: end; }
 .about__text { display: flex; flex-direction: column; gap: 22px; padding-bottom: 14vh; }
 .about__lead { font-family: var(--f-display); font-weight: 700; font-stretch: 105%; font-size: clamp(1.4rem, 2.2vw, 2.2rem); line-height: 1.15; letter-spacing: -0.01em; }
